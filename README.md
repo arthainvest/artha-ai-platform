@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Artha AI Platform
 
-## Getting Started
+Production-oriented conversational AI and customer automation platform for **Artha Invest**.
 
-First, run the development server:
+## Overview
+
+Artha AI is built as a **backend-first modular monolith** using Next.js App Router, TypeScript (strict mode), PostgreSQL (with Neon compatibility), and Drizzle ORM. It provides a unified codebase for backend APIs, automation workflows, AI agent orchestration, and future internal/customer dashboards.
+
+## Project Objectives
+
+- Centralize customer conversations, lead capture, and follow-up automation for Artha Invest.
+- Provide a clean, type-safe, testable backend foundation before building frontend dashboards.
+- Maintain strict separation of domain modules within a single deployable Next.js application.
+- Ensure seamless compatibility with both local PostgreSQL and serverless Neon PostgreSQL.
+
+## Technology Stack
+
+- **Framework:** Next.js 16 (App Router)
+- **Language:** TypeScript (strict mode)
+- **Runtime & Package Manager:** Node.js, pnpm
+- **Database & ORM:** PostgreSQL, Neon PostgreSQL compatible, Drizzle ORM (`postgres` driver), Drizzle Kit
+- **Validation:** Zod
+- **Testing:** Vitest
+- **Linting & Styling:** ESLint, Tailwind CSS
+
+## Installation
+
+1. Clone the repository and enter the project directory:
+   ```bash
+   git clone <repository-url>
+   cd artha-ai-platform
+   ```
+2. Install dependencies:
+   ```bash
+   pnpm install
+   ```
+
+## Environment Setup
+
+1. Copy `.env.example` to `.env.local`:
+   ```bash
+   cp .env.example .env.local
+   ```
+2. Update `DATABASE_URL` in `.env.local` with your local PostgreSQL or Neon PostgreSQL connection string.
+3. Never commit `.env` or `.env.local` to version control.
+
+## Local Development Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# Start development server
 pnpm dev
-# or
-bun dev
+
+# Typecheck with TypeScript
+pnpm typecheck
+
+# Run ESLint
+pnpm lint
+
+# Run unit/API tests
+pnpm test
+
+# Build for production
+pnpm build
+
+# Start production server
+pnpm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Database Commands
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm db:generate   # Generate Drizzle SQL migrations (offline)
+pnpm db:check      # Validate Drizzle migration consistency
+pnpm db:migrate    # Apply migrations (requires DATABASE_URL)
+pnpm db:seed       # Seed synthetic dev data (requires NODE_ENV=development & DATABASE_URL)
+pnpm db:studio     # Open Drizzle Studio
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Testing
 
-## Learn More
+Tests are written with Vitest and located under `tests/`.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+pnpm test          # Single run (DB integration tests skip when TEST_DATABASE_URL is unset)
+pnpm test:watch    # Watch mode
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+See:
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Modular monolith structure and directory responsibilities.
+- [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) — Domain models, constraints, indexes, and org isolation.
+- [docs/ER_DIAGRAM.md](docs/ER_DIAGRAM.md) — Mermaid ER diagram of the 19 core tables.
+- [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md) — Migration generation and Neon setup.
+- [docs/SEED_DATA.md](docs/SEED_DATA.md) — Synthetic seed policy and usage.
+- [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) — Clerk integration, proxy, and local identity sync.
+- [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md) — RBAC role-permission matrix and org-scoped authorization.
+- [docs/ORGANIZATIONS.md](docs/ORGANIZATIONS.md) — Organization creation, membership, and protected endpoints.
 
-## Deploy on Vercel
+## Development Roadmap
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Phase 0 (Complete):** Project initialization, strict TypeScript/ESLint/Vitest setup, `GET /api/health`, and documentation.
+- **Phase B1 (Complete — Local):** Modular PostgreSQL/Drizzle schema (19 tables), composite org-scoped foreign keys, offline migration generation, idempotent dev seed script, and schema/env tests.
+- **Phase B2 (Complete — Local):** Clerk authentication foundation (`src/proxy.ts`), local identity synchronization, transactional organization creation & ownership, centralized RBAC, protected API routes, webhook verification foundation, and security unit tests.
+- **Phase B3+ (Pending):** CRM modules (contacts, leads), conversations, AI agent orchestration, RAG, and automation execution.

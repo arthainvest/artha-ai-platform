@@ -1,0 +1,20 @@
+/**
+ * Drizzle ORM schema barrel export.
+ * Imports are ordered to avoid circular dependencies.
+ */
+
+export * from "./enums";
+export * from "./organizations";
+export * from "./users";
+export * from "./memberships";
+export * from "./contacts";
+export * from "./leads";
+export * from "./knowledge-base";
+export * from "./products";
+export * from "./conversations";
+export * from "./messages";
+export * from "./ai-agents";
+export * from "./automations";
+export * from "./tasks";
+export * from "./consent";
+export * from "./audit";

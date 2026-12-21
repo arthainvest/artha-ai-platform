@@ -1,0 +1,58 @@
+export const PERMISSIONS = [
+  // Organization
+  "organization:read",
+  "organization:update",
+  "organization:delete",
+  "organization:members:read",
+  "organization:members:manage",
+
+  // Users
+  "users:read",
+  "users:manage",
+
+  // CRM foundation
+  "contacts:read",
+  "contacts:create",
+  "contacts:update",
+  "contacts:delete",
+  "leads:read",
+  "leads:create",
+  "leads:update",
+  "leads:delete",
+
+  // Conversations
+  "conversations:read",
+  "conversations:manage",
+  "conversations:assign",
+
+  // AI configuration
+  "ai_agents:read",
+  "ai_agents:manage",
+
+  // Knowledge base
+  "knowledge:read",
+  "knowledge:manage",
+  "knowledge:approve",
+
+  // Automation
+  "automations:read",
+  "automations:manage",
+
+  // Tasks
+  "tasks:read",
+  "tasks:create",
+  "tasks:update",
+  "tasks:assign",
+
+  // Audit
+  "audit_logs:read",
+] as const;
+
+export type Permission = (typeof PERMISSIONS)[number];
+
+const PERMISSION_SET: ReadonlySet<string> = new Set(PERMISSIONS);
+
+export function isValidPermission(value: string): value is Permission {
+  return PERMISSION_SET.has(value);
+}
+
