@@ -15,6 +15,16 @@ export const AUDIT_ACTIONS = [
   "lead_assigned",
   "lead_archived",
   "activity_note_added",
+  "conversation_created",
+  "conversation_updated",
+  "conversation_assigned",
+  "conversation_reassigned",
+  "conversation_closed",
+  "conversation_reopened",
+  "message_sent",
+  "human_handoff",
+  "ai_paused",
+  "ai_resumed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -44,9 +54,14 @@ export function sanitizeAuditMetadata(
 
 export interface RecordAuditLogInput {
   organizationId: string;
-  actorUserId: string;
+  actorUserId: string | null;
   action: AuditAction;
-  resourceType: "contact" | "lead" | "lead_activity";
+  resourceType:
+    | "contact"
+    | "lead"
+    | "lead_activity"
+    | "conversation"
+    | "message";
   resourceId: string;
   metadata?: Record<string, unknown>;
   ipAddress?: string | null;

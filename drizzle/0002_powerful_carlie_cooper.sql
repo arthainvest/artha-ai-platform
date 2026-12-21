@@ -1,0 +1,1 @@
+CREATE INDEX "idx_conversations_org_created" ON "conversations" USING btree ("organization_id","created_at");

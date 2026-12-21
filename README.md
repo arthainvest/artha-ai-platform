@@ -100,6 +100,11 @@ See:
 - [docs/CRM_LEADS.md](docs/CRM_LEADS.md) — Lead qualification, status transition policy, and monetary provenance.
 - [docs/CRM_ACTIVITIES.md](docs/CRM_ACTIVITIES.md) — Lead activity timeline and audit log hygiene.
 - [docs/CRM_API.md](docs/CRM_API.md) — CRM REST API reference, pagination, and error codes.
+- [docs/CONVERSATIONS.md](docs/CONVERSATIONS.md) — Conversation lifecycle, transitions, and isolation.
+- [docs/MESSAGES.md](docs/MESSAGES.md) — Append-only messages, sender boundaries, and idempotency.
+- [docs/HUMAN_HANDOFF.md](docs/HUMAN_HANDOFF.md) — Human handoff and AI pause/resume workflow.
+- [docs/CHANNEL_ARCHITECTURE.md](docs/CHANNEL_ARCHITECTURE.md) — Channel adapter contract and website foundation.
+- [docs/CONVERSATION_API.md](docs/CONVERSATION_API.md) — Conversation REST API reference.
 
 ## Development Roadmap
 
@@ -107,4 +112,5 @@ See:
 - **Phase B1 (Complete — Local):** Modular PostgreSQL/Drizzle schema (19 tables), composite org-scoped foreign keys, offline migration generation, idempotent dev seed script, and schema/env tests.
 - **Phase B2 (Complete — Local):** Clerk authentication foundation (`src/proxy.ts`), local identity synchronization, transactional organization creation & ownership, centralized RBAC, protected API routes, webhook verification foundation, and security unit tests.
 - **Phase B3 (Complete — Local):** CRM Core (Contacts, Leads, Lead Qualification & Status Transitions, Lead Activity Timeline, Audit Logging, Search/Filter/Pagination, REST API routes, and CRM unit/API tests).
-- **Phase B4+ (Pending):** Conversations, messaging channels, AI agent orchestration, RAG, and automation execution.
+- **Phase B4 (Complete — Local):** Conversation Engine, Append-Only Message Persistence, Human Handoff, AI Pause/Resume, Website Channel Adapter Foundation, REST API routes, and unit/API tests.
+- **Phase B5+ (Pending):** AI agent orchestration, Anthropic integration, knowledge base RAG, and automation execution.

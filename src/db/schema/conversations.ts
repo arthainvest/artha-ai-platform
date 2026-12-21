@@ -68,6 +68,10 @@ export const conversations = pgTable(
     index("idx_conversations_org_assigned_user")
       .on(table.organizationId, table.assignedUserId)
       .where(sql`${table.assignedUserId} IS NOT NULL`),
+    index("idx_conversations_org_created").on(
+      table.organizationId,
+      table.createdAt
+    ),
   ]
 );
 
