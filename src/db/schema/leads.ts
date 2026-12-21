@@ -52,6 +52,10 @@ export const leads = pgTable(
       mode: "date",
     }),
     lostReason: text("lost_reason"),
+    archivedAt: timestamp("archived_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .notNull()
       .defaultNow(),
@@ -82,6 +86,8 @@ export const leads = pgTable(
     index("idx_leads_org_next_follow_up")
       .on(table.organizationId, table.nextFollowUpAt)
       .where(sql`${table.nextFollowUpAt} IS NOT NULL`),
+    index("idx_leads_org_created").on(table.organizationId, table.createdAt),
+    index("idx_leads_org_archived").on(table.organizationId, table.archivedAt),
   ]
 );
 

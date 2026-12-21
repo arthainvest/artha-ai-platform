@@ -4,26 +4,28 @@
 **Status:** Complete
 
 ## Backend Phase B1: Database Architecture, Domain Modelling & Foundation
-**Status:** Complete (Local implementation, migration generation, and offline checks verified; live database migration & integration tests pending `DATABASE_URL` / `TEST_DATABASE_URL`)
+**Status:** Complete (Local implementation, migration generation, and offline checks verified; live DB migration & integration tests pending `DATABASE_URL` / `TEST_DATABASE_URL`)
 
 ## Backend Phase B2: Authentication, Identity Management, Multi-Tenant Authorization & RBAC
-**Status:** Complete (Local implementation, builds, and unit/security tests verified; live Clerk credentials, webhook registration, and live DB integration tests pending external configuration)
+**Status:** Complete (Local implementation, builds, and unit/security tests verified; live Clerk credentials & webhook registration pending)
 
-### Completed in Phase B2
+## Backend Phase B3: CRM Core (Contacts, Leads, Lead Qualification & Activity Timeline)
+**Status:** Complete (Local implementation, incremental Drizzle migration, builds, and CRM unit/API tests verified; live DB migration & integration tests pending `DATABASE_URL` / `TEST_DATABASE_URL`)
 
-- Installed `@clerk/nextjs` (`7.15.3`) and configured Next.js 16 proxy (`src/proxy.ts`) with `clerkMiddleware` and public/protected route matching.
-- Added Clerk environment placeholders (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SECRET`) to `.env.example` and Zod validation in `src/config/env.ts`.
-- Implemented server-side Clerk identity extraction (`src/lib/auth/clerk.ts`), session helpers (`src/lib/auth/session.ts`), and current application user resolution (`src/lib/auth/current-user.ts`).
-- Implemented race-safe local identity synchronization (`src/modules/identity/`) keyed strictly by `external_auth_id`, enforcing verified primary email and active local account status.
-- Implemented centralized RBAC permission registry (`src/modules/authorization/permissions.ts`), least-privilege role-permission matrix (`src/modules/authorization/roles.ts`), typed HTTP error mapping (`src/modules/authorization/authorization.errors.ts`), and organization-scoped authorization services (`src/modules/authorization/authorization.service.ts`).
-- Implemented transactional organization creation with automatic `owner` membership, active organization listing, and membership-verified retrieval (`src/modules/organizations/`).
-- Implemented protected API routes: `GET /api/auth/me`, `GET /api/organizations`, `POST /api/organizations`, `GET /api/organizations/[organizationId]`, and signature-verified `POST /api/webhooks/clerk`.
-- Added unit and security tests (`tests/rbac.test.ts`, `tests/identity.test.ts`, `tests/auth-api.test.ts`) and extended `tests/db-integration.test.ts`.
-- Created `docs/AUTHENTICATION.md`, `docs/AUTHORIZATION.md`, and `docs/ORGANIZATIONS.md`.
+### Completed in Phase B3
+
+- Added `leads.archived_at` and pagination indexes (`idx_contacts_org_created`, `idx_leads_org_created`, `idx_leads_org_archived`) with incremental Drizzle migration generation.
+- Added `UnprocessableEntityError` (`422`) to `src/modules/authorization/authorization.errors.ts`.
+- Implemented shared pagination & JSON body helpers (`src/lib/pagination.ts`) and transactional audit logging with sensitive-key sanitization (`src/modules/audit/audit.service.ts`).
+- Implemented `src/modules/contacts/` (create with duplicate warnings, paginated search/filter, get, controlled update, safe archival, active-member assignee validation).
+- Implemented `src/modules/leads/` (create with contact org-ownership & monetary provenance checks, paginated search/filter, get, controlled update, centralized status transition policy, assignment/reassignment, safe archival).
+- Implemented `src/modules/activities/` (chronological paginated lead activity timeline, automatic system activities, manual `note_added` endpoint).
+- Implemented all 7 CRM REST API route handlers under `src/app/api/organizations/[organizationId]/contacts/**` and `leads/**`.
+- Added unit and API tests (`tests/crm-contacts.test.ts`, `tests/crm-leads.test.ts`, `tests/crm-api.test.ts`).
+- Created `docs/CRM_CONTACTS.md`, `docs/CRM_LEADS.md`, `docs/CRM_ACTIVITIES.md`, and `docs/CRM_API.md`.
 
 ### Pending External Configuration
 
-- Configure `DATABASE_URL` and `TEST_DATABASE_URL` (Neon non-production).
-- Configure `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, and `CLERK_WEBHOOK_SECRET` in `.env.local`.
-- Register `/api/webhooks/clerk` in Clerk Dashboard for `user.created`, `user.updated`, and `user.deleted`.
-- Run `pnpm db:migrate` and `pnpm test` with `TEST_DATABASE_URL` set.
+- Configure `DATABASE_URL`, `TEST_DATABASE_URL`, and Clerk keys in `.env.local`.
+- Run `pnpm db:migrate` to apply both `0000` and the Phase B3 migration to PostgreSQL.
+- Run `pnpm test` with `TEST_DATABASE_URL` set to execute `tests/db-integration.test.ts`.

@@ -56,6 +56,7 @@ export const contacts = pgTable(
     index("idx_contacts_org_assigned_user")
       .on(table.organizationId, table.assignedUserId)
       .where(sql`${table.assignedUserId} IS NOT NULL`),
+    index("idx_contacts_org_created").on(table.organizationId, table.createdAt),
   ]
 );
 

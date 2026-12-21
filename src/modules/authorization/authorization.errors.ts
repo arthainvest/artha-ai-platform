@@ -42,6 +42,12 @@ export class ConflictError extends AppError {
   }
 }
 
+export class UnprocessableEntityError extends AppError {
+  constructor(message = "Operation is not valid for the current resource state") {
+    super("UNPROCESSABLE_ENTITY", message, 422);
+  }
+}
+
 export interface ApiErrorBody {
   error: {
     code: string;

@@ -8,6 +8,13 @@
       "when": 1797794189405,
       "tag": "0000_friendly_senator_kelly",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797874588074,
+      "tag": "0001_youthful_maestro",
+      "breakpoints": true
     }
   ]
 }
