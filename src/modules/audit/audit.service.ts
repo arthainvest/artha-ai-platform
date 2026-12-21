@@ -25,6 +25,10 @@ export const AUDIT_ACTIONS = [
   "human_handoff",
   "ai_paused",
   "ai_resumed",
+  "ai_processed",
+  "ai_tool_proposed",
+  "ai_tool_executed",
+  "ai_escalated",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -61,7 +65,8 @@ export interface RecordAuditLogInput {
     | "lead"
     | "lead_activity"
     | "conversation"
-    | "message";
+    | "message"
+    | "ai_agent";
   resourceId: string;
   metadata?: Record<string, unknown>;
   ipAddress?: string | null;

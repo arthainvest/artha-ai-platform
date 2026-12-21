@@ -13,22 +13,25 @@
 **Status:** Complete (Local; live DB migration & integration tests pending `DATABASE_URL` / `TEST_DATABASE_URL`)
 
 ## Backend Phase B4: Conversation Engine, Message Persistence & Human Handoff
-**Status:** Complete (Local implementation, incremental Drizzle migration, builds, and unit/API tests verified; live DB migration & integration tests pending `DATABASE_URL` / `TEST_DATABASE_URL`)
+**Status:** Complete (Local; live DB migration & integration tests pending `DATABASE_URL` / `TEST_DATABASE_URL`)
 
-### Completed in Phase B4
+## Backend Phase B5: AI Engine, Agent Runtime & Safe Tool Orchestration
+**Status:** Complete (Local implementation, builds, and mocked unit/security tests verified; live Anthropic API, Clerk credentials, and live DB integration tests pending external configuration)
 
-- Added `idx_conversations_org_created` on `conversations(organization_id, created_at)` with incremental Drizzle migration generation.
-- Extended `src/modules/audit/audit.service.ts` with `conversation_*`, `message_sent`, `human_handoff`, `ai_paused`, and `ai_resumed` audit actions.
-- Implemented channel adapter contract and `WebsiteChannelAdapter` foundation (`src/modules/channels/`); marked `whatsapp`, `instagram`, `messenger`, `email`, and `other` explicitly as unimplemented.
-- Implemented `src/modules/conversations/` (create, paginated search/filter, detail retrieval with contact/lead summary, centralized status transition policy, close/reopen, advisor assignment/reassignment).
-- Implemented `src/modules/messages/` (append-only persistence, idempotent `externalMessageId` deduplication, advisor HTTP boundary, plus trusted internal boundaries for customer, AI agent, and system messages).
-- Implemented `src/modules/handoff/` (idempotent human handoff disabling AI and assigning advisor, plus explicit AI pause/resume controls).
-- Implemented all 7 Conversation/Message/Handoff/AI REST API route handlers under `src/app/api/organizations/[organizationId]/conversations/**`.
-- Added unit and API tests (`tests/conversations.test.ts`, `tests/messages-channels.test.ts`, `tests/conversations-api.test.ts`).
-- Created `docs/CONVERSATIONS.md`, `docs/MESSAGES.md`, `docs/HUMAN_HANDOFF.md`, `docs/CHANNEL_ARCHITECTURE.md`, and `docs/CONVERSATION_API.md`.
+### Completed in Phase B5
+
+- Installed `@anthropic-ai/sdk` (`1.23.0`) and added `ANTHROPIC_API_KEY`, `ANTHROPIC_DEFAULT_MODEL`, `ANTHROPIC_TIMEOUT_MS`, `AI_CONTEXT_MESSAGE_LIMIT`, and `AI_CONFIDENCE_THRESHOLD` to `.env.example` and `src/config/env.ts`.
+- Extended `src/modules/audit/audit.service.ts` with `ai_processed`, `ai_tool_proposed`, `ai_tool_executed`, and `ai_escalated`.
+- Implemented provider abstraction and `AnthropicProvider` (`src/modules/ai/ai.providers/`) with transient-error retries and safe error mapping.
+- Implemented versioned financial-safety prompt templates and strict Zod output parsing (`src/modules/ai/ai.prompts/financial-safety.prompt.ts`).
+- Implemented sensitive data redaction (PAN, Aadhaar, OTP/UPI PIN/password, payment cards) and deterministic escalation policy (`src/modules/ai/ai.safety.ts`).
+- Implemented org-scoped agent resolution (`src/modules/ai/ai.repository.ts`), bounded context builder (`src/modules/ai/ai.context.ts`), and whitelisted RBAC-checked tool registry (`src/modules/ai/ai-tools/tool.registry.ts`).
+- Implemented `processConversationWithAi` orchestrator (`src/modules/ai/ai.orchestrator.ts`) with idempotency-key deduplication, pre-persistence AI/status recheck, B4 handoff integration, and audit logging.
+- Implemented API routes: `GET /api/organizations/[organizationId]/ai/agents` and `POST /api/organizations/[organizationId]/conversations/[conversationId]/ai/process`.
+- Added unit and API tests (`tests/ai-provider-safety.test.ts`, `tests/ai-orchestrator-api.test.ts`).
+- Created `docs/AI_ARCHITECTURE.md`, `docs/AI_PROVIDER_INTEGRATION.md`, `docs/AI_AGENT_CONFIGURATION.md`, `docs/AI_ORCHESTRATION.md`, `docs/AI_SAFETY.md`, and `docs/AI_TOOLS.md`.
 
 ### Pending External Configuration
 
-- Configure `DATABASE_URL`, `TEST_DATABASE_URL`, and Clerk keys in `.env.local`.
-- Run `pnpm db:migrate` to apply `0000`, `0001`, and the Phase B4 migration to PostgreSQL.
-- Run `pnpm test` with `TEST_DATABASE_URL` set to execute `tests/db-integration.test.ts`.
+- Configure `DATABASE_URL`, `TEST_DATABASE_URL`, Clerk keys, and `ANTHROPIC_API_KEY` in `.env.local`.
+- Run `pnpm db:migrate` and `pnpm test` with `TEST_DATABASE_URL` configured.

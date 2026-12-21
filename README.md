@@ -105,6 +105,12 @@ See:
 - [docs/HUMAN_HANDOFF.md](docs/HUMAN_HANDOFF.md) — Human handoff and AI pause/resume workflow.
 - [docs/CHANNEL_ARCHITECTURE.md](docs/CHANNEL_ARCHITECTURE.md) — Channel adapter contract and website foundation.
 - [docs/CONVERSATION_API.md](docs/CONVERSATION_API.md) — Conversation REST API reference.
+- [docs/AI_ARCHITECTURE.md](docs/AI_ARCHITECTURE.md) — AI engine modular architecture.
+- [docs/AI_PROVIDER_INTEGRATION.md](docs/AI_PROVIDER_INTEGRATION.md) — Anthropic Claude provider integration and retries.
+- [docs/AI_AGENT_CONFIGURATION.md](docs/AI_AGENT_CONFIGURATION.md) — Agent resolution and tenant isolation.
+- [docs/AI_ORCHESTRATION.md](docs/AI_ORCHESTRATION.md) — Orchestration flow, idempotency, and concurrency checks.
+- [docs/AI_SAFETY.md](docs/AI_SAFETY.md) — Financial-services safety rules, redaction, and escalation.
+- [docs/AI_TOOLS.md](docs/AI_TOOLS.md) — Whitelisted AI tool registry and RBAC enforcement.
 
 ## Development Roadmap
 
@@ -113,4 +119,5 @@ See:
 - **Phase B2 (Complete — Local):** Clerk authentication foundation (`src/proxy.ts`), local identity synchronization, transactional organization creation & ownership, centralized RBAC, protected API routes, webhook verification foundation, and security unit tests.
 - **Phase B3 (Complete — Local):** CRM Core (Contacts, Leads, Lead Qualification & Status Transitions, Lead Activity Timeline, Audit Logging, Search/Filter/Pagination, REST API routes, and CRM unit/API tests).
 - **Phase B4 (Complete — Local):** Conversation Engine, Append-Only Message Persistence, Human Handoff, AI Pause/Resume, Website Channel Adapter Foundation, REST API routes, and unit/API tests.
-- **Phase B5+ (Pending):** AI agent orchestration, Anthropic integration, knowledge base RAG, and automation execution.
+- **Phase B5 (Complete — Local):** AI Engine, Anthropic Claude provider abstraction, bounded context builder, financial-safety prompt templates, intent classification, lead extraction proposals, safe tool registry, orchestration with concurrency/idempotency guards, and unit/API tests.
+- **Phase B6+ (Pending):** Knowledge base ingestion, embeddings, RAG retrieval, and automation execution.
