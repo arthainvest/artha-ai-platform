@@ -53,6 +53,26 @@ export async function findConversationById(
   return rows[0] ?? null;
 }
 
+export async function findConversationByIdForUpdate(
+  executor: DbExecutor,
+  organizationId: string,
+  conversationId: string
+): Promise<ConversationRecord | null> {
+  const rows = await executor
+    .select()
+    .from(conversations)
+    .where(
+      and(
+        eq(conversations.organizationId, organizationId),
+        eq(conversations.id, conversationId)
+      )
+    )
+    .for("update")
+    .limit(1);
+
+  return rows[0] ?? null;
+}
+
 export async function findConversationDetailById(
   db: Database,
   organizationId: string,

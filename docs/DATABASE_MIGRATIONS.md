@@ -30,7 +30,15 @@ Applying migrations requires a valid `DATABASE_URL` in `.env.local` (or the envi
 pnpm db:migrate
 ```
 
-### Neon PostgreSQL Placeholder
+### Neon PostgreSQL & pgvector Requirement
+
+Migration `drizzle/0003_absurd_vermin.sql` prepends:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+before adding `knowledge_chunks.embedding vector(1536)` and `idx_knowledge_chunks_content_fts` (GIN full-text index). Ensure the target PostgreSQL/Neon database user has permission to enable the `vector` extension.
 
 In `.env.local`:
 

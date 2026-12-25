@@ -111,6 +111,12 @@ See:
 - [docs/AI_ORCHESTRATION.md](docs/AI_ORCHESTRATION.md) — Orchestration flow, idempotency, and concurrency checks.
 - [docs/AI_SAFETY.md](docs/AI_SAFETY.md) — Financial-services safety rules, redaction, and escalation.
 - [docs/AI_TOOLS.md](docs/AI_TOOLS.md) — Whitelisted AI tool registry and RBAC enforcement.
+- [docs/KNOWLEDGE_BASE.md](docs/KNOWLEDGE_BASE.md) — Knowledge document lifecycle, versioning, and archival.
+- [docs/DOCUMENT_INGESTION.md](docs/DOCUMENT_INGESTION.md) — Supported formats, validation, storage, and limits.
+- [docs/EMBEDDINGS.md](docs/EMBEDDINGS.md) — Embedding provider abstraction and OpenAI configuration.
+- [docs/RAG_ARCHITECTURE.md](docs/RAG_ARCHITECTURE.md) — Hybrid vector + lexical retrieval and citation validation.
+- [docs/KNOWLEDGE_APPROVAL.md](docs/KNOWLEDGE_APPROVAL.md) — Version-specific approval and revocation workflow.
+- [docs/KNOWLEDGE_API.md](docs/KNOWLEDGE_API.md) — Knowledge REST API reference.
 
 ## Development Roadmap
 
@@ -120,4 +126,5 @@ See:
 - **Phase B3 (Complete — Local):** CRM Core (Contacts, Leads, Lead Qualification & Status Transitions, Lead Activity Timeline, Audit Logging, Search/Filter/Pagination, REST API routes, and CRM unit/API tests).
 - **Phase B4 (Complete — Local):** Conversation Engine, Append-Only Message Persistence, Human Handoff, AI Pause/Resume, Website Channel Adapter Foundation, REST API routes, and unit/API tests.
 - **Phase B5 (Complete — Local):** AI Engine, Anthropic Claude provider abstraction, bounded context builder, financial-safety prompt templates, intent classification, lead extraction proposals, safe tool registry, orchestration with concurrency/idempotency guards, and unit/API tests.
-- **Phase B6+ (Pending):** Knowledge base ingestion, embeddings, RAG retrieval, and automation execution.
+- **Phase B6 (Complete — Local):** Knowledge Base, Document Ingestion (PDF/TXT/Markdown), Deterministic Chunking, OpenAI Embedding Provider, PostgreSQL `pgvector` + Full-Text Hybrid Retrieval (RRF), Version-Specific Approval/Revocation, Citation Validation, Prompt-Injection Defense, and RAG Integration with B5.
+- **Phase B7+ (Pending):** Automation workflows, follow-up tasks, notifications, and external channel integrations.

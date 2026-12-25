@@ -9,10 +9,14 @@ import {
 import type { AuthorizedRequestContext } from "@/modules/authorization/authorization.service";
 import {
   findConversationById,
+  findConversationByIdForUpdate,
   updateConversationById,
 } from "@/modules/conversations/conversation.repository";
 import { conversationIdParamSchema } from "@/modules/conversations/conversation.schemas";
-import { handoffConversation } from "@/modules/handoff/handoff.service";
+import { applyHandoffInTransaction } from "@/modules/handoff/handoff.service";
+import type { KnowledgeCitation } from "@/modules/knowledge/knowledge.types";
+import { retrieveApprovedKnowledge } from "@/modules/knowledge/retrieval/retrieval.service";
+import type { RetrievalResult } from "@/modules/knowledge/retrieval/retrieval.types";
 import {
   findMessageByExternalId,
   insertMessageIdempotent,
@@ -28,6 +32,7 @@ import {
   buildFinancialSafetySystemPrompt,
   parseModelStructuredOutput,
   PROMPT_TEMPLATE_VERSION,
+  validateModelCitations,
 } from "./ai.prompts/financial-safety.prompt";
 import type { AiProvider } from "./ai.providers/ai-provider.interface";
 import { getAiProvider } from "./ai.providers/provider.registry";
@@ -41,6 +46,9 @@ import {
 } from "./ai.schemas";
 import type { AiContextMessage } from "./ai.types";
 
+const SIMPLE_GREETING_REGEX =
+  /^(hi|hello|hey|namaste|good\s+(morning|afternoon|evening))[\s!.,]*$/i;
+
 export interface ProcessConversationAiResult {
   deduplicated: boolean;
   conversationId: string;
@@ -48,6 +56,7 @@ export interface ProcessConversationAiResult {
   message: SafeMessage | null;
   intent: IntentClassification | null;
   extractedLead: LeadExtractionProposal | null;
+  citations: KnowledgeCitation[];
   tools: EvaluatedToolResult[];
   escalated: boolean;
   escalationReason: string | null;
@@ -57,6 +66,10 @@ export interface ProcessConversationAiResult {
 export interface OrchestratorDeps {
   db?: Database;
   providerResolver?: (providerName: string) => AiProvider;
+  knowledgeRetriever?: (
+    organizationId: string,
+    query: string
+  ) => Promise<RetrievalResult>;
 }
 
 function buildProviderMessages(
@@ -89,6 +102,18 @@ function buildProviderMessages(
   return mapped;
 }
 
+function getLatestCustomerQuery(
+  recentMessages: readonly AiContextMessage[]
+): string | null {
+  for (let i = recentMessages.length - 1; i >= 0; i--) {
+    const msg = recentMessages[i];
+    if (msg.senderType === "contact" && msg.content.trim().length > 0) {
+      return msg.content.trim();
+    }
+  }
+  return null;
+}
+
 export async function processConversationWithAi(
   authContext: AuthorizedRequestContext,
   rawConversationId: string,
@@ -97,6 +122,9 @@ export async function processConversationWithAi(
 ): Promise<ProcessConversationAiResult> {
   const db = deps.db ?? getDb();
   const providerResolver = deps.providerResolver ?? getAiProvider;
+  const knowledgeRetriever =
+    deps.knowledgeRetriever ??
+    ((orgId, q) => retrieveApprovedKnowledge(orgId, q, {}, { db }));
 
   const parsedConvId = conversationIdParamSchema.safeParse(rawConversationId);
   if (!parsedConvId.success) {
@@ -115,7 +143,10 @@ export async function processConversationWithAi(
   const organizationId = authContext.organization.id;
   const conversationId = parsedConvId.data;
   const { idempotencyKey, autoPersistReply } = parsedReq.data;
-  const externalRunId = idempotencyKey ? `ai-run:${idempotencyKey}` : null;
+  // Scope idempotency key to both organization and conversation to prevent cross-conversation collisions
+  const externalRunId = idempotencyKey
+    ? `ai-run:${conversationId}:${idempotencyKey}`
+    : null;
 
   if (externalRunId) {
     const existingMsg = await findMessageByExternalId(
@@ -123,7 +154,7 @@ export async function processConversationWithAi(
       organizationId,
       externalRunId
     );
-    if (existingMsg) {
+    if (existingMsg && existingMsg.conversationId === conversationId) {
       const conv = await findConversationById(
         db,
         organizationId,
@@ -136,6 +167,7 @@ export async function processConversationWithAi(
         message: toSafeMessage(existingMsg),
         intent: null,
         extractedLead: null,
+        citations: [],
         tools: [],
         escalated: false,
         escalationReason: null,
@@ -188,6 +220,35 @@ export async function processConversationWithAi(
     messageLimit
   );
 
+  let retrievalResult: RetrievalResult = {
+    chunks: [],
+    citations: [],
+    mode: "lexical_only",
+    sufficientKnowledge: false,
+  };
+
+  const customerQuery = getLatestCustomerQuery(
+    builtContext.context.recentMessages
+  );
+  if (customerQuery && !SIMPLE_GREETING_REGEX.test(customerQuery)) {
+    retrievalResult = await knowledgeRetriever(organizationId, customerQuery);
+    if (retrievalResult.chunks.length > 0) {
+      builtContext.context.knowledgeContext = {
+        mode: retrievalResult.mode,
+        sufficientKnowledge: retrievalResult.sufficientKnowledge,
+        chunks: retrievalResult.chunks.map((chunk, idx) => ({
+          sourceId:
+            retrievalResult.citations[idx]?.sourceId ?? `SRC-${idx + 1}`,
+          documentTitle: chunk.documentTitle,
+          documentVersion: chunk.documentVersion,
+          pageNumber: chunk.pageNumber,
+          sectionHeading: chunk.sectionHeading,
+          content: chunk.content,
+        })),
+      };
+    }
+  }
+
   const systemPrompt = buildFinancialSafetySystemPrompt(
     agent,
     builtContext.context
@@ -210,6 +271,11 @@ export async function processConversationWithAi(
   const replyRedaction = redactSensitiveText(modelOutput.reply);
   const safeReply = replyRedaction.sanitizedText;
 
+  const { validCitations } = validateModelCitations(
+    modelOutput.citations,
+    retrievalResult.citations
+  );
+
   const escalation = evaluateEscalationPolicy(
     modelOutput,
     confidenceThreshold,
@@ -222,25 +288,25 @@ export async function processConversationWithAi(
     modelOutput.proposedTools
   );
 
-  // Recheck AI state and conversation status immediately before persisting
-  const persisted = await db.transaction(async (tx) => {
-    const latestConv = await findConversationById(
+  // Lock conversation row and recheck state atomically inside persistence transaction
+  const { savedMessage, finalAiEnabled } = await db.transaction(async (tx) => {
+    const lockedConv = await findConversationByIdForUpdate(
       tx,
       organizationId,
       conversationId
     );
     if (
-      !latestConv ||
-      latestConv.status === "closed" ||
-      latestConv.status === "resolved" ||
-      !latestConv.aiEnabled
+      !lockedConv ||
+      lockedConv.status === "closed" ||
+      lockedConv.status === "resolved" ||
+      !lockedConv.aiEnabled
     ) {
       throw new UnprocessableEntityError(
         "Conversation was closed or AI was paused before response could be persisted"
       );
     }
 
-    let savedMessage: SafeMessage | null = null;
+    let persistedMsg: SafeMessage | null = null;
     if (autoPersistReply) {
       const { message, created } = await insertMessageIdempotent(tx, {
         organizationId,
@@ -253,6 +319,8 @@ export async function processConversationWithAi(
           promptVersion: PROMPT_TEMPLATE_VERSION,
           intent: modelOutput.intent,
           extractedLead: modelOutput.extractedLead ?? null,
+          citations: validCitations,
+          retrievalMode: retrievalResult.mode,
           model: providerResponse.model,
         },
         externalMessageId: externalRunId,
@@ -264,7 +332,7 @@ export async function processConversationWithAi(
           lastMessageAt: message.createdAt,
         });
       }
-      savedMessage = toSafeMessage(message);
+      persistedMsg = toSafeMessage(message);
     }
 
     await recordAuditLog(tx, {
@@ -277,6 +345,7 @@ export async function processConversationWithAi(
         agentId: agent.id,
         intent: modelOutput.intent.intent,
         confidence: modelOutput.intent.confidence,
+        citationCount: validCitations.length,
         escalated: escalation.shouldEscalate,
         sensitiveDataRedacted: builtContext.sensitiveInputDetected,
         inputTokens: providerResponse.usage.inputTokens,
@@ -300,43 +369,44 @@ export async function processConversationWithAi(
       });
     }
 
-    return savedMessage;
-  });
-
-  let finalAiEnabled = true;
-  if (escalation.shouldEscalate && escalation.reason) {
-    const handoffResult = await handoffConversation(
-      authContext,
-      conversationId,
-      { reason: escalation.reason },
-      db
-    );
-    finalAiEnabled = handoffResult.conversation.aiEnabled;
-
-    await recordAuditLog(db, {
-      organizationId,
-      actorUserId: authContext.user.id,
-      action: "ai_escalated",
-      resourceType: "conversation",
-      resourceId: conversationId,
-      metadata: {
+    let nextAiEnabled: boolean = lockedConv.aiEnabled;
+    if (escalation.shouldEscalate && escalation.reason) {
+      const handedOffConv = await applyHandoffInTransaction(tx, {
+        organizationId,
+        actorUserId: authContext.user.id,
+        existing: lockedConv,
+        targetAssignee: lockedConv.assignedUserId,
         reason: escalation.reason,
-        intent: modelOutput.intent.intent,
-      },
-    });
-  }
+      });
+      nextAiEnabled = handedOffConv.aiEnabled;
+
+      await recordAuditLog(tx, {
+        organizationId,
+        actorUserId: authContext.user.id,
+        action: "ai_escalated",
+        resourceType: "conversation",
+        resourceId: conversationId,
+        metadata: {
+          reason: escalation.reason,
+          intent: modelOutput.intent.intent,
+        },
+      });
+    }
+
+    return { savedMessage: persistedMsg, finalAiEnabled: nextAiEnabled };
+  });
 
   return {
     deduplicated: false,
     conversationId,
     agentId: agent.id,
-    message: persisted,
+    message: savedMessage,
     intent: modelOutput.intent,
     extractedLead: modelOutput.extractedLead ?? null,
+    citations: validCitations,
     tools: evaluatedTools,
     escalated: escalation.shouldEscalate,
     escalationReason: escalation.reason,
     aiEnabled: finalAiEnabled,
   };
 }
-

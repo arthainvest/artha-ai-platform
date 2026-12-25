@@ -1,5 +1,5 @@
 import { getDb, type Database } from "@/db";
-import { recordAuditLog } from "@/modules/audit/audit.service";
+import { type DbExecutor, recordAuditLog } from "@/modules/audit/audit.service";
 import {
   ForbiddenError,
   NotFoundError,
@@ -95,49 +95,75 @@ export async function handoffConversation(
     };
   }
 
-  const updated = await db.transaction(async (tx) => {
-    const row = await updateConversationById(tx, organizationId, conversationId, {
-      aiEnabled: false,
-      status: "waiting_advisor",
-      assignedUserId: targetAssignee,
-    });
-
-    if (!row) {
-      throw new NotFoundError("Conversation not found");
-    }
-
-    await appendSystemMessageInternal(tx, {
-      organizationId,
-      conversationId: row.id,
-      content: "Conversation handed off to human advisor",
-      metadata: {
-        event: "human_handoff",
-        reason,
-        assignedUserId: targetAssignee,
-      },
-    });
-
-    await recordAuditLog(tx, {
+  const updated = await db.transaction(async (tx) =>
+    applyHandoffInTransaction(tx, {
       organizationId,
       actorUserId: context.user.id,
-      action: "human_handoff",
-      resourceType: "conversation",
-      resourceId: row.id,
-      metadata: {
-        reason,
-        previousAiEnabled: existing.aiEnabled,
-        previousAssigneeId: existing.assignedUserId,
-        newAssigneeId: targetAssignee,
-      },
-    });
-
-    return row;
-  });
+      existing,
+      targetAssignee,
+      reason,
+    })
+  );
 
   return {
     conversation: toSafeConversation(updated),
     handedOff: true,
   };
+}
+
+/**
+ * Shared transactional handoff helper so callers (including AI orchestration)
+ * can atomically disable AI and transition to waiting_advisor inside an
+ * existing transaction.
+ */
+export async function applyHandoffInTransaction(
+  tx: DbExecutor,
+  params: {
+    organizationId: string;
+    actorUserId: string;
+    existing: Awaited<ReturnType<typeof findConversationById>> & object;
+    targetAssignee: string | null;
+    reason: string;
+  }
+) {
+  const { organizationId, actorUserId, existing, targetAssignee, reason } =
+    params;
+  const row = await updateConversationById(tx, organizationId, existing.id, {
+    aiEnabled: false,
+    status: "waiting_advisor",
+    assignedUserId: targetAssignee,
+  });
+
+  if (!row) {
+    throw new NotFoundError("Conversation not found");
+  }
+
+  await appendSystemMessageInternal(tx, {
+    organizationId,
+    conversationId: row.id,
+    content: "Conversation handed off to human advisor",
+    metadata: {
+      event: "human_handoff",
+      reason,
+      assignedUserId: targetAssignee,
+    },
+  });
+
+  await recordAuditLog(tx, {
+    organizationId,
+    actorUserId,
+    action: "human_handoff",
+    resourceType: "conversation",
+    resourceId: row.id,
+    metadata: {
+      reason,
+      previousAiEnabled: existing.aiEnabled,
+      previousAssigneeId: existing.assignedUserId,
+      newAssigneeId: targetAssignee,
+    },
+  });
+
+  return row;
 }
 
 export async function pauseConversationAi(

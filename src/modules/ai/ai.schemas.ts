@@ -145,6 +145,7 @@ export const aiModelStructuredOutputSchema = z
     intent: intentClassificationSchema,
     extractedLead: leadExtractionSchema.optional(),
     proposedTools: z.array(proposedToolCallSchema).max(5).default([]),
+    citations: z.array(z.string().trim().min(1).max(32)).max(20).default([]),
     escalation: escalationSignalSchema.default({ shouldEscalate: false }),
   })
   .strict();

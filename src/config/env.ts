@@ -37,13 +37,57 @@ const serverEnvSchema = z.object({
     .max(100)
     .default(20),
   AI_CONFIDENCE_THRESHOLD: z.coerce.number().min(0).max(1).default(0.65),
+  OPENAI_API_KEY: z.string().min(1).optional(),
+  EMBEDDING_PROVIDER: z.enum(["openai"]).default("openai"),
+  EMBEDDING_MODEL: z.string().min(1).default("text-embedding-3-small"),
+  EMBEDDING_DIMENSIONS: z.coerce
+    .number()
+    .int()
+    .refine((v) => v === 1536, "EMBEDDING_DIMENSIONS must match schema (1536)")
+    .default(1536),
+  EMBEDDING_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .min(1000)
+    .max(120000)
+    .default(20000),
+  EMBEDDING_BATCH_SIZE: z.coerce.number().int().min(1).max(128).default(32),
+  KNOWLEDGE_STORAGE_DIR: z.string().min(1).default(".data/knowledge"),
+  KNOWLEDGE_MAX_UPLOAD_BYTES: z.coerce
+    .number()
+    .int()
+    .min(1024)
+    .max(52428800)
+    .default(10485760),
+  KNOWLEDGE_MAX_PDF_PAGES: z.coerce.number().int().min(1).max(1000).default(200),
+  KNOWLEDGE_MAX_EXTRACTED_CHARS: z.coerce
+    .number()
+    .int()
+    .min(1000)
+    .max(5000000)
+    .default(500000),
+  KNOWLEDGE_MAX_CHUNKS: z.coerce.number().int().min(1).max(5000).default(1000),
+  KNOWLEDGE_CHUNK_SIZE: z.coerce.number().int().min(200).max(10000).default(2800),
+  KNOWLEDGE_CHUNK_OVERLAP: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(2000)
+    .default(400),
+  RAG_TOP_K: z.coerce.number().int().min(1).max(20).default(6),
+  RAG_MAX_CONTEXT_CHARS: z.coerce
+    .number()
+    .int()
+    .min(500)
+    .max(50000)
+    .default(12000),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 /**
  * Parses and validates process.env without requiring live database, Clerk,
- * or Anthropic credentials at build or unit-test time.
+ * Anthropic, or OpenAI credentials at build or unit-test time.
  */
 export function getEnv(): ServerEnv {
   const parsed = serverEnvSchema.safeParse({
@@ -61,6 +105,23 @@ export function getEnv(): ServerEnv {
     ANTHROPIC_TIMEOUT_MS: process.env.ANTHROPIC_TIMEOUT_MS || undefined,
     AI_CONTEXT_MESSAGE_LIMIT: process.env.AI_CONTEXT_MESSAGE_LIMIT || undefined,
     AI_CONFIDENCE_THRESHOLD: process.env.AI_CONFIDENCE_THRESHOLD || undefined,
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY || undefined,
+    EMBEDDING_PROVIDER: process.env.EMBEDDING_PROVIDER || undefined,
+    EMBEDDING_MODEL: process.env.EMBEDDING_MODEL || undefined,
+    EMBEDDING_DIMENSIONS: process.env.EMBEDDING_DIMENSIONS || undefined,
+    EMBEDDING_TIMEOUT_MS: process.env.EMBEDDING_TIMEOUT_MS || undefined,
+    EMBEDDING_BATCH_SIZE: process.env.EMBEDDING_BATCH_SIZE || undefined,
+    KNOWLEDGE_STORAGE_DIR: process.env.KNOWLEDGE_STORAGE_DIR || undefined,
+    KNOWLEDGE_MAX_UPLOAD_BYTES:
+      process.env.KNOWLEDGE_MAX_UPLOAD_BYTES || undefined,
+    KNOWLEDGE_MAX_PDF_PAGES: process.env.KNOWLEDGE_MAX_PDF_PAGES || undefined,
+    KNOWLEDGE_MAX_EXTRACTED_CHARS:
+      process.env.KNOWLEDGE_MAX_EXTRACTED_CHARS || undefined,
+    KNOWLEDGE_MAX_CHUNKS: process.env.KNOWLEDGE_MAX_CHUNKS || undefined,
+    KNOWLEDGE_CHUNK_SIZE: process.env.KNOWLEDGE_CHUNK_SIZE || undefined,
+    KNOWLEDGE_CHUNK_OVERLAP: process.env.KNOWLEDGE_CHUNK_OVERLAP || undefined,
+    RAG_TOP_K: process.env.RAG_TOP_K || undefined,
+    RAG_MAX_CONTEXT_CHARS: process.env.RAG_MAX_CONTEXT_CHARS || undefined,
   });
 
   if (!parsed.success) {
@@ -111,4 +172,14 @@ export function getAnthropicApiKey(): string {
     );
   }
   return env.ANTHROPIC_API_KEY;
+}
+
+export function getOpenAiApiKey(): string {
+  const env = getEnv();
+  if (!env.OPENAI_API_KEY) {
+    throw new Error(
+      "OPENAI_API_KEY is not configured. Set it in .env.local before generating embeddings."
+    );
+  }
+  return env.OPENAI_API_KEY;
 }

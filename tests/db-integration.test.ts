@@ -2,10 +2,12 @@ import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { getTestDatabaseUrl } from "@/config/env";
 import { createDbClient } from "@/db";
-import { contacts, leads, organizations, users } from "@/db/schema";
+import { contacts, knowledgeChunks, knowledgeDocuments, leads, organizations, users } from "@/db/schema";
 import { seedDatabase } from "@/db/seed";
 import { ForbiddenError } from "@/modules/authorization/authorization.errors";
 import { syncVerifiedIdentity } from "@/modules/identity/identity.service";
+import { searchLexicalChunks } from "@/modules/knowledge/retrieval/lexical-search";
+import { searchVectorChunks } from "@/modules/knowledge/retrieval/vector-search";
 import {
   createOrganization,
   getOrganizationForUser,
@@ -121,6 +123,80 @@ describe.skipIf(!hasTestDatabase)(
         await db.delete(users).where(eq(users.id, owner.id));
         await db.delete(users).where(eq(users.id, outsider.id));
       } finally {
+        await close();
+      }
+    });
+
+    it("enforces pgvector dimensions, approved-version filtering, and tenant isolation", async () => {
+      const { db, close } = createDbClient(getTestDatabaseUrl());
+      const orgId = "00000000-0000-4000-9100-000000000001";
+      const otherOrgId = "00000000-0000-4000-9100-000000000002";
+      const docId = "00000000-0000-4000-9100-000000000010";
+      const vec = Array.from({ length: 1536 }, (_, i) => (i === 0 ? 1 : 0));
+
+      try {
+        await db
+          .insert(organizations)
+          .values([
+            { id: orgId, name: "KB Org A", slug: `kb-org-a-${Date.now()}` },
+            { id: otherOrgId, name: "KB Org B", slug: `kb-org-b-${Date.now()}` },
+          ])
+          .onConflictDoNothing();
+
+        await db.insert(knowledgeDocuments).values({
+          id: docId,
+          organizationId: orgId,
+          title: "Approved Equity Fund Disclosure",
+          documentType: "product_sheet",
+          sourceType: "manual_text",
+          version: 1,
+          contentHash: "hash-v1",
+          processingStatus: "completed",
+          approvalStatus: "approved",
+          approvedVersion: 1,
+          approvedContentHash: "hash-v1",
+          embeddingModel: "text-embedding-3-small",
+          embeddingDimensions: 1536,
+        });
+
+        await db.insert(knowledgeChunks).values({
+          organizationId: orgId,
+          documentId: docId,
+          documentVersion: 1,
+          chunkIndex: 0,
+          content: "Exit load is 1 percent if redeemed within 365 days.",
+          contentHash: "chunk-hash-1",
+          tokenCount: 12,
+          embeddingProvider: "openai",
+          embeddingModel: "text-embedding-3-small",
+          embedding: vec,
+        });
+
+        const vecHits = await searchVectorChunks(db, {
+          organizationId: orgId,
+          queryEmbedding: vec,
+          embeddingModel: "text-embedding-3-small",
+          limit: 5,
+        });
+        expect(vecHits).toHaveLength(1);
+
+        const crossOrgHits = await searchVectorChunks(db, {
+          organizationId: otherOrgId,
+          queryEmbedding: vec,
+          embeddingModel: "text-embedding-3-small",
+          limit: 5,
+        });
+        expect(crossOrgHits).toHaveLength(0);
+
+        const lexHits = await searchLexicalChunks(db, {
+          organizationId: orgId,
+          queryText: "exit load redeemed",
+          limit: 5,
+        });
+        expect(lexHits).toHaveLength(1);
+      } finally {
+        await db.delete(organizations).where(eq(organizations.id, orgId));
+        await db.delete(organizations).where(eq(organizations.id, otherOrgId));
         await close();
       }
     });

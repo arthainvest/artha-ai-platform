@@ -56,6 +56,18 @@ export interface AiConversationContext {
     budgetProvenance: string;
   } | null;
   recentMessages: AiContextMessage[];
+  knowledgeContext?: {
+    chunks: Array<{
+      sourceId: string;
+      documentTitle: string;
+      documentVersion: number;
+      pageNumber: number | null;
+      sectionHeading: string | null;
+      content: string;
+    }>;
+    mode: "hybrid" | "lexical_only";
+    sufficientKnowledge: boolean;
+  };
 }
 
 export interface AiProviderRequest {

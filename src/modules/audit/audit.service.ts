@@ -29,6 +29,17 @@ export const AUDIT_ACTIONS = [
   "ai_tool_proposed",
   "ai_tool_executed",
   "ai_escalated",
+  "knowledge_document_created",
+  "knowledge_document_uploaded",
+  "knowledge_document_updated",
+  "knowledge_processing_started",
+  "knowledge_processing_completed",
+  "knowledge_processing_failed",
+  "knowledge_document_approved",
+  "knowledge_document_rejected",
+  "knowledge_approval_revoked",
+  "knowledge_document_archived",
+  "knowledge_document_reprocessed",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -66,7 +77,8 @@ export interface RecordAuditLogInput {
     | "lead_activity"
     | "conversation"
     | "message"
-    | "ai_agent";
+    | "ai_agent"
+    | "knowledge_document";
   resourceId: string;
   metadata?: Record<string, unknown>;
   ipAddress?: string | null;
