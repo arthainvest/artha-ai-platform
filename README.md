@@ -131,6 +131,10 @@ See:
 - [docs/COMMUNICATION_PROVIDERS.md](docs/COMMUNICATION_PROVIDERS.md) — Email provider abstraction and deferred WhatsApp foundation.
 - [docs/NOTIFICATION_WORKER.md](docs/NOTIFICATION_WORKER.md) — Reminder & delivery worker commands and lease fencing.
 - [docs/TASK_NOTIFICATION_API.md](docs/TASK_NOTIFICATION_API.md) — Tasks, notifications, consent, and delivery REST APIs.
+- [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) — Evidence-based security findings & remediation register.
+- [docs/PRODUCTION_DEPLOYMENT.md](docs/PRODUCTION_DEPLOYMENT.md) — Deployment architecture & worker operations.
+- [docs/EXTERNAL_SERVICE_SETUP.md](docs/EXTERNAL_SERVICE_SETUP.md) — External service setup guide.
+- [docs/API_REFERENCE.md](docs/API_REFERENCE.md) — Consolidated backend API reference.
 
 ## Development Roadmap
 
@@ -143,4 +147,4 @@ See:
 - **Phase B6 (Complete — Local):** Knowledge Base, Document Ingestion (PDF/TXT/Markdown), Deterministic Chunking, OpenAI Embedding Provider, PostgreSQL `pgvector` + Full-Text Hybrid Retrieval (RRF), Version-Specific Approval/Revocation, Citation Validation, Prompt-Injection Defense, and RAG Integration with B5.
 - **Phase B7 (Complete — Local):** Event-Driven Automation Engine, Transactional Outbox (`domain_events`), Condition Evaluator, Whitelisted Action Registry, Follow-up Task Foundation, Notification Request Boundary, PostgreSQL Worker (`FOR UPDATE SKIP LOCKED` + Leases), Loop Prevention, Dry-Run Simulation, and REST API routes.
 - **Phase B8 (Complete — Local):** Follow-up Task Management & Lifecycle, Durable Task Reminders, Recipient-Isolated Internal Notifications & Preferences, Consent Management & Communication Policy, Durable Notification Delivery (`notification_deliveries`), Disabled/Resend/Mock Email Providers, Deferred WhatsApp Foundation, B7 `enqueue_internal_notification` Integration, and REST API routes.
-- **Phase B9+ (Pending):** Production hardening, observability, and external provider verification.
+- **Phase B9 (Complete — Local):** Security Review, Clerk Webhook Deduplication, PostgreSQL Durable Rate Limiting, Bounded JSON Parsing, Viewer Self-Notification RBAC Fix, Public Website Chat Widget Backend (`widget_configs`, `widget_sessions`), Organization/Member/AI Agent Admin APIs, AI Execution Lease Reservation (`ai_execution_runs`), S3-Compatible Storage Boundary, Structured Logging, Read-Only Audit Log API, Readiness Probe (`/api/health/ready`), Security Headers, `config:check`, CI Workflow, Docker Containerization, and Operational Runbooks.

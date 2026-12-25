@@ -1,6 +1,8 @@
 import { verifyWebhook } from "@clerk/nextjs/webhooks";
 import { NextRequest, NextResponse } from "next/server";
 import { getClerkWebhookSecret } from "@/config/env";
+import { getDb } from "@/db";
+import { processedWebhookEvents } from "@/db/schema/security";
 import { extractVerifiedClerkIdentity } from "@/lib/auth/clerk";
 import { toErrorResponse } from "@/modules/authorization/authorization.errors";
 import {
@@ -31,7 +33,34 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
+  const svixId = request.headers.get("svix-id");
+
   try {
+    if (svixId) {
+      const db = getDb();
+      const inserted = await db
+        .insert(processedWebhookEvents)
+        .values({
+          provider: "clerk",
+          eventId: svixId,
+          eventType: evt.type,
+        })
+        .onConflictDoNothing({
+          target: [
+            processedWebhookEvents.provider,
+            processedWebhookEvents.eventId,
+          ],
+        })
+        .returning({ id: processedWebhookEvents.id });
+
+      if (inserted.length === 0) {
+        return NextResponse.json(
+          { received: true, deduplicated: true },
+          { status: 200 }
+        );
+      }
+    }
+
     if (evt.type === "user.created" || evt.type === "user.updated") {
       const identity = extractVerifiedClerkIdentity({
         id: evt.data.id,

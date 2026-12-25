@@ -56,15 +56,20 @@ describe("RBAC role-permission matrix", () => {
     expect(hasPermission("agent", "tasks:assign")).toBe(false);
   });
 
-  it("keeps viewer strictly read-only", () => {
+  it("keeps viewer strictly read-only except self-notification management", () => {
     const viewerPerms = getRolePermissions("viewer");
     expect(viewerPerms.length).toBeGreaterThan(0);
     for (const perm of viewerPerms) {
-      expect(perm.endsWith(":read")).toBe(true);
+      expect(
+        perm.endsWith(":read") || perm === "notifications:manage_own"
+      ).toBe(true);
     }
+    expect(hasPermission("viewer", "notifications:manage_own")).toBe(true);
     expect(hasPermission("viewer", "contacts:create")).toBe(false);
     expect(hasPermission("viewer", "leads:update")).toBe(false);
     expect(hasPermission("viewer", "conversations:manage")).toBe(false);
+    expect(hasPermission("viewer", "tasks:complete")).toBe(false);
+    expect(hasPermission("viewer", "consent:manage")).toBe(false);
   });
 
   it("rejects unknown permissions and forged roles", () => {

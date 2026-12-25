@@ -28,6 +28,12 @@ import {
   evaluateToolResultList,
   type EvaluatedToolResult,
 } from "./ai-tools/tool.adapter";
+import {
+  acquireAiExecutionLease,
+  completeAiExecutionLease,
+  failAiExecutionLease,
+  type AiExecutionLease,
+} from "./ai.execution";
 import { buildAiConversationContext } from "./ai.context";
 import {
   buildFinancialSafetySystemPrompt,
@@ -71,6 +77,7 @@ export interface OrchestratorDeps {
     organizationId: string,
     query: string
   ) => Promise<RetrievalResult>;
+  executionLeaseEnabled?: boolean;
 }
 
 function buildProviderMessages(
@@ -258,15 +265,59 @@ export async function processConversationWithAi(
     builtContext.context.recentMessages
   );
 
+  const useLease =
+    deps.executionLeaseEnabled ?? (deps.db === undefined && Boolean(idempotencyKey));
+  let executionLease: AiExecutionLease | undefined;
+
+  if (useLease && idempotencyKey) {
+    const leaseRes = await acquireAiExecutionLease(db, {
+      organizationId,
+      conversationId,
+      idempotencyKey,
+    });
+    if (!leaseRes.acquired && leaseRes.alreadyCompleted) {
+      const existingMsg = externalRunId
+        ? await findMessageByExternalId(db, organizationId, externalRunId)
+        : null;
+      const conv = await findConversationById(
+        db,
+        organizationId,
+        conversationId
+      );
+      return {
+        deduplicated: true,
+        conversationId,
+        agentId: existingMsg?.senderId ?? null,
+        message: existingMsg ? toSafeMessage(existingMsg) : null,
+        intent: null,
+        extractedLead: null,
+        citations: [],
+        tools: [],
+        escalated: false,
+        escalationReason: null,
+        aiEnabled: conv?.aiEnabled ?? false,
+      };
+    }
+    executionLease = leaseRes.lease;
+  }
+
   const provider = providerResolver(agent.modelProvider);
-  const providerResponse = await provider.generateResponse({
-    model: agent.modelName,
-    systemPrompt,
-    messages: providerMessages,
-    maxTokens: parsedAgentConfig.maxTokens,
-    temperature: parsedAgentConfig.temperature,
-    timeoutMs: env.ANTHROPIC_TIMEOUT_MS,
-  });
+  let providerResponse;
+  try {
+    providerResponse = await provider.generateResponse({
+      model: agent.modelName,
+      systemPrompt,
+      messages: providerMessages,
+      maxTokens: Math.min(parsedAgentConfig.maxTokens, env.AI_MAX_OUTPUT_TOKENS),
+      temperature: parsedAgentConfig.temperature,
+      timeoutMs: env.ANTHROPIC_TIMEOUT_MS,
+    });
+  } catch (error) {
+    if (executionLease) {
+      await failAiExecutionLease(db, executionLease).catch(() => undefined);
+    }
+    throw error;
+  }
 
   const modelOutput = parseModelStructuredOutput(providerResponse.rawText);
   const replyRedaction = redactSensitiveText(modelOutput.reply);
@@ -415,6 +466,14 @@ export async function processConversationWithAi(
 
     return { savedMessage: persistedMsg, finalAiEnabled: nextAiEnabled };
   });
+
+  if (executionLease) {
+    await completeAiExecutionLease(db, executionLease, {
+      resultMessageId: savedMessage?.id ?? null,
+      inputTokens: providerResponse.usage?.inputTokens ?? null,
+      outputTokens: providerResponse.usage?.outputTokens ?? null,
+    }).catch(() => undefined);
+  }
 
   return {
     deduplicated: false,

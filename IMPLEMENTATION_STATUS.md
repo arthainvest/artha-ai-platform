@@ -38,3 +38,14 @@
 - Implemented 15 B8 REST API route handlers under `src/app/api/organizations/[organizationId]/{tasks,notifications,contacts/[contactId]/consents,communications/deliveries}`.
 - Added unit/API tests (`tests/tasks-reminders.test.ts`, `tests/notifications-consent-delivery.test.ts`, `tests/tasks-notifications-api.test.ts`) and extended `tests/db-integration.test.ts`.
 - Created 8 B8 documentation files (`docs/TASK_*.md`, `docs/NOTIFICATION*.md`, `docs/CONSENT_MANAGEMENT.md`, `docs/COMMUNICATION_PROVIDERS.md`).
+
+## Backend Phase B9: Security, Reliability, Performance & Production Readiness
+**Status:** Complete (Local; live PostgreSQL, Clerk, Anthropic, OpenAI, Resend, S3, `pnpm audit`, and Docker verification pending external environment)
+
+### Completed in Phase B9
+
+- Added `rate_limits`, `processed_webhook_events`, `ai_execution_runs`, `widget_configs`, and `widget_sessions` (`drizzle/0006_perfect_prima.sql`).
+- Hardened Clerk webhooks with `svix-id` deduplication, bounded `parseJsonBody` (1 MB / HTTP 413), added durable PostgreSQL rate limiting (`src/lib/rate-limit.ts`), and granted `notifications:manage_own` to `viewer`.
+- Implemented public widget session & messaging backend (`/api/widget/[publicId]/{sessions,messages}` + admin `/api/organizations/[organizationId]/widget`).
+- Added organization settings (`PATCH .../organizations/[organizationId]`), membership management (`.../members/**` with last-owner protection), AI agent management (`.../ai/agents/**`), and read-only audit log API (`GET .../audit-logs`).
+- Added `ai_execution_runs` concurrency lease reservation, `S3CompatibleDocumentStorage` boundary, `next.config.ts` security headers, `src/lib/logger.ts`, `GET /api/health/ready`, `pnpm config:check`, `.github/workflows/ci.yml`, `Dockerfile`, `compose.test.yml`, and 14 B9 documentation files.

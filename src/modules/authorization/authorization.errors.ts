@@ -48,6 +48,24 @@ export class UnprocessableEntityError extends AppError {
   }
 }
 
+export class PayloadTooLargeError extends AppError {
+  constructor(message = "Request body exceeds maximum allowed size") {
+    super("PAYLOAD_TOO_LARGE", message, 413);
+  }
+}
+
+export class RateLimitError extends AppError {
+  public readonly retryAfterSeconds: number;
+
+  constructor(
+    retryAfterSeconds = 60,
+    message = "Too many requests. Please try again later."
+  ) {
+    super("RATE_LIMIT_EXCEEDED", message, 429);
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
 export interface ApiErrorBody {
   error: {
     code: string;
@@ -60,6 +78,23 @@ export interface ApiErrorBody {
  * internal stack traces, SQL errors, or secrets.
  */
 export function toErrorResponse(error: unknown): NextResponse<ApiErrorBody> {
+  if (error instanceof RateLimitError) {
+    return NextResponse.json(
+      {
+        error: {
+          code: error.code,
+          message: error.message,
+        },
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(error.retryAfterSeconds),
+        },
+      }
+    );
+  }
+
   if (error instanceof AppError) {
     return NextResponse.json(
       {

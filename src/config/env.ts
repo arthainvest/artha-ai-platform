@@ -165,6 +165,34 @@ const serverEnvSchema = z.object({
   WHATSAPP_BUSINESS_ACCOUNT_ID: z.string().min(1).optional(),
   WHATSAPP_WEBHOOK_VERIFY_TOKEN: z.string().min(1).optional(),
   WHATSAPP_APP_SECRET: z.string().min(1).optional(),
+  RATE_LIMIT_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  TRUST_PROXY_HEADERS: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(128).max(8192).default(1024),
+  AI_MAX_CONCURRENT_RUNS_PER_ORG: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(50)
+    .default(5),
+  WIDGET_SESSION_TTL_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(5)
+    .max(1440)
+    .default(120),
+  DOCUMENT_STORAGE_PROVIDER: z.enum(["local", "s3"]).default("local"),
+  OBJECT_STORAGE_ENDPOINT: z.string().url().optional(),
+  OBJECT_STORAGE_REGION: z.string().min(1).optional(),
+  OBJECT_STORAGE_BUCKET: z.string().min(1).optional(),
+  OBJECT_STORAGE_ACCESS_KEY_ID: z.string().min(1).optional(),
+  OBJECT_STORAGE_SECRET_ACCESS_KEY: z.string().min(1).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -250,6 +278,23 @@ export function getEnv(): ServerEnv {
     WHATSAPP_WEBHOOK_VERIFY_TOKEN:
       process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || undefined,
     WHATSAPP_APP_SECRET: process.env.WHATSAPP_APP_SECRET || undefined,
+    RATE_LIMIT_ENABLED: process.env.RATE_LIMIT_ENABLED || undefined,
+    TRUST_PROXY_HEADERS: process.env.TRUST_PROXY_HEADERS || undefined,
+    LOG_LEVEL: process.env.LOG_LEVEL || undefined,
+    AI_MAX_OUTPUT_TOKENS: process.env.AI_MAX_OUTPUT_TOKENS || undefined,
+    AI_MAX_CONCURRENT_RUNS_PER_ORG:
+      process.env.AI_MAX_CONCURRENT_RUNS_PER_ORG || undefined,
+    WIDGET_SESSION_TTL_MINUTES:
+      process.env.WIDGET_SESSION_TTL_MINUTES || undefined,
+    DOCUMENT_STORAGE_PROVIDER:
+      process.env.DOCUMENT_STORAGE_PROVIDER || undefined,
+    OBJECT_STORAGE_ENDPOINT: process.env.OBJECT_STORAGE_ENDPOINT || undefined,
+    OBJECT_STORAGE_REGION: process.env.OBJECT_STORAGE_REGION || undefined,
+    OBJECT_STORAGE_BUCKET: process.env.OBJECT_STORAGE_BUCKET || undefined,
+    OBJECT_STORAGE_ACCESS_KEY_ID:
+      process.env.OBJECT_STORAGE_ACCESS_KEY_ID || undefined,
+    OBJECT_STORAGE_SECRET_ACCESS_KEY:
+      process.env.OBJECT_STORAGE_SECRET_ACCESS_KEY || undefined,
   });
 
   if (!parsed.success) {

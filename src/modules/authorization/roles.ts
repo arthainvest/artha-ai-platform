@@ -124,6 +124,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "knowledge:read",
       "tasks:read",
       "notifications:read",
+      "notifications:manage_own",
       "consent:read",
     ],
   };

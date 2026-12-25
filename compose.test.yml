@@ -1,0 +1,15 @@
+services:
+  postgres-test:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: artha_test
+      POSTGRES_PASSWORD: artha_test_password
+      POSTGRES_DB: artha_test
+    ports:
+      - "54329:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U artha_test -d artha_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+

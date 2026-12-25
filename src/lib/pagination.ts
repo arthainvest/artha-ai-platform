@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { ValidationError } from "@/modules/authorization/authorization.errors";
+import {
+  PayloadTooLargeError,
+  ValidationError,
+} from "@/modules/authorization/authorization.errors";
 
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
@@ -43,9 +46,33 @@ export function buildPaginationMeta(
   };
 }
 
-export async function parseJsonBody(request: Request): Promise<unknown> {
+export const DEFAULT_MAX_JSON_BODY_BYTES = 1048576;
+
+export async function parseJsonBody(
+  request: Request,
+  maxBytes: number = DEFAULT_MAX_JSON_BODY_BYTES
+): Promise<unknown> {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength) {
+    const declared = Number(contentLength);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      throw new PayloadTooLargeError();
+    }
+  }
+
+  let rawText: string;
   try {
-    return await request.json();
+    rawText = await request.text();
+  } catch {
+    throw new ValidationError("Request body could not be read");
+  }
+
+  if (Buffer.byteLength(rawText, "utf8") > maxBytes) {
+    throw new PayloadTooLargeError();
+  }
+
+  try {
+    return JSON.parse(rawText) as unknown;
   } catch {
     throw new ValidationError("Request body must be valid JSON");
   }

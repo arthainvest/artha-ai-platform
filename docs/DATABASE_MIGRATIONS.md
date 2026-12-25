@@ -44,6 +44,8 @@ Migration `drizzle/0004_easy_mikhail_rasputin.sql` adds `domain_events` (transac
 
 Migration `drizzle/0005_productive_donald_blake.sql` adds `task_reminders`, `notifications`, `notification_preferences`, `notification_deliveries`, lifecycle columns on `follow_up_tasks`, and `consent_records.recorded_by_user_id`.
 
+Migration `drizzle/0006_perfect_prima.sql` adds `rate_limits`, `processed_webhook_events`, `ai_execution_runs`, `widget_configs`, and `widget_sessions`.
+
 In `.env.local`:
 
 ```env

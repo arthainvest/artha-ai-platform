@@ -21,7 +21,7 @@ describe("B8 RBAC & API Route Security", () => {
     expect(hasPermission("viewer", "tasks:complete")).toBe(false);
     expect(hasPermission("viewer", "consent:manage")).toBe(false);
     expect(hasPermission("viewer", "notifications:read")).toBe(true);
-    expect(hasPermission("viewer", "notifications:manage_own")).toBe(false);
+    expect(hasPermission("viewer", "notifications:manage_own")).toBe(true);
 
     expect(hasPermission("agent", "tasks:assign")).toBe(false);
     expect(hasPermission("agent", "tasks:complete")).toBe(true);

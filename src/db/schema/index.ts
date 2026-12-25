@@ -20,3 +20,4 @@ export * from "./tasks";
 export * from "./notifications";
 export * from "./consent";
 export * from "./audit";
+export * from "./security";
