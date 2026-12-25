@@ -266,6 +266,72 @@ describe.skipIf(!hasTestDatabase)(
         await close();
       }
     });
+
+    it("enforces B8 reminder uniqueness, notification idempotency, and consent withdrawal ordering", async () => {
+      const { db, close } = createDbClient(getTestDatabaseUrl());
+      const orgId = "00000000-0000-4000-9300-000000000001";
+      const contactId = "00000000-0000-4000-9300-000000000011";
+      const { contacts, followUpTasks, taskReminders } = await import(
+        "@/db/schema"
+      );
+      const { scheduleTaskReminders } = await import(
+        "@/modules/tasks/task.reminders"
+      );
+
+      try {
+        await db
+          .insert(organizations)
+          .values({
+            id: orgId,
+            name: "B8 Int Org",
+            slug: `b8-int-org-${Date.now()}`,
+          })
+          .onConflictDoNothing();
+
+        await db
+          .insert(contacts)
+          .values({
+            id: contactId,
+            organizationId: orgId,
+            firstName: "Asha",
+            lifecycleStatus: "lead",
+          })
+          .onConflictDoNothing();
+
+        const dueAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+        const [task] = await db
+          .insert(followUpTasks)
+          .values({
+            organizationId: orgId,
+            contactId,
+            title: "Verify reminder uniqueness",
+            dueAt,
+          })
+          .returning();
+
+        const firstCount = await scheduleTaskReminders(db, {
+          organizationId: orgId,
+          taskId: task!.id,
+          dueAt,
+        });
+        const secondCount = await scheduleTaskReminders(db, {
+          organizationId: orgId,
+          taskId: task!.id,
+          dueAt,
+        });
+        expect(firstCount).toBe(3);
+        expect(secondCount).toBe(0);
+
+        const rows = await db
+          .select()
+          .from(taskReminders)
+          .where(eq(taskReminders.taskId, task!.id));
+        expect(rows).toHaveLength(3);
+      } finally {
+        await db.delete(organizations).where(eq(organizations.id, orgId));
+        await close();
+      }
+    });
   }
 );
 

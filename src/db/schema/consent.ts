@@ -11,6 +11,7 @@ import {
 import { contacts } from "./contacts";
 import { channelTypeEnum, consentStatusEnum, consentTypeEnum } from "./enums";
 import { organizations } from "./organizations";
+import { users } from "./users";
 
 export const consentRecords = pgTable(
   "consent_records",
@@ -20,6 +21,9 @@ export const consentRecords = pgTable(
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
     contactId: uuid("contact_id").notNull(),
+    recordedByUserId: uuid("recorded_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     consentType: consentTypeEnum("consent_type").notNull(),
     channel: channelTypeEnum("channel").notNull(),
     purpose: text("purpose").notNull(),

@@ -52,6 +52,21 @@ export const AUDIT_ACTIONS = [
   "automation_run_retried",
   "automation_action_completed",
   "automation_action_failed",
+  "task_created",
+  "task_updated",
+  "task_assigned",
+  "task_reassigned",
+  "task_rescheduled",
+  "task_completed",
+  "task_cancelled",
+  "reminder_scheduled",
+  "reminder_cancelled",
+  "notification_created",
+  "notification_delivery_failed",
+  "notification_delivery_suppressed",
+  "notification_preferences_updated",
+  "consent_granted",
+  "consent_withdrawn",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -93,7 +108,12 @@ export interface RecordAuditLogInput {
     | "knowledge_document"
     | "automation_rule"
     | "automation_run"
-    | "follow_up_task";
+    | "follow_up_task"
+    | "task_reminder"
+    | "notification"
+    | "notification_delivery"
+    | "notification_preference"
+    | "consent_record";
   resourceId: string;
   metadata?: Record<string, unknown>;
   ipAddress?: string | null;

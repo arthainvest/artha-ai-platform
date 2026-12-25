@@ -4,7 +4,10 @@ import {
   automationRunStatusEnum,
 } from "@/db/schema/enums";
 import { paginationQuerySchema } from "@/lib/pagination";
-import { IMPLEMENTED_EVENT_TYPES } from "@/modules/events/event.types";
+import {
+  AUTOMATION_TRIGGER_ELIGIBLE_EVENTS,
+  IMPLEMENTED_EVENT_TYPES,
+} from "@/modules/events/event.types";
 import {
   type AutomationActionDefinition,
   automationActionSchema,
@@ -28,7 +31,7 @@ export const runIdParamSchema = z
 
 export const eventTriggerConfigSchema = z
   .object({
-    eventType: z.enum(IMPLEMENTED_EVENT_TYPES),
+    eventType: z.enum(AUTOMATION_TRIGGER_ELIGIBLE_EVENTS),
   })
   .strict();
 

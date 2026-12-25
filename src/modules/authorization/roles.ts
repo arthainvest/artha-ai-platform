@@ -49,6 +49,14 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "tasks:create",
       "tasks:update",
       "tasks:assign",
+      "tasks:complete",
+      "tasks:cancel",
+      "notifications:read",
+      "notifications:manage_own",
+      "consent:read",
+      "consent:manage",
+      "communications:read",
+      "communications:manage",
       "audit_logs:read",
     ],
 
@@ -75,6 +83,13 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "tasks:create",
       "tasks:update",
       "tasks:assign",
+      "tasks:complete",
+      "tasks:cancel",
+      "notifications:read",
+      "notifications:manage_own",
+      "consent:read",
+      "consent:manage",
+      "communications:read",
     ],
 
     agent: [
@@ -92,6 +107,12 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "tasks:read",
       "tasks:create",
       "tasks:update",
+      "tasks:complete",
+      "tasks:cancel",
+      "notifications:read",
+      "notifications:manage_own",
+      "consent:read",
+      "consent:manage",
     ],
 
     viewer: [
@@ -102,6 +123,8 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "ai_agents:read",
       "knowledge:read",
       "tasks:read",
+      "notifications:read",
+      "consent:read",
     ],
   };
 

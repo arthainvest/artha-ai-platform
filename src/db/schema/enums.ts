@@ -179,3 +179,58 @@ export const consentStatusEnum = pgEnum("consent_status", [
   "pending",
 ]);
 
+export const taskReminderTypeEnum = pgEnum("task_reminder_type", [
+  "24h_before",
+  "1h_before",
+  "at_due",
+]);
+
+export const taskReminderStatusEnum = pgEnum("task_reminder_status", [
+  "pending",
+  "processing",
+  "processed",
+  "cancelled",
+  "failed",
+]);
+
+export const notificationTypeEnum = pgEnum("notification_type", [
+  "task_assigned",
+  "task_reassigned",
+  "task_due_soon",
+  "task_due",
+  "task_overdue",
+  "lead_assigned",
+  "conversation_assigned",
+  "human_handoff_requested",
+  "automation_notification",
+  "automation_failed",
+]);
+
+export const notificationChannelEnum = pgEnum("notification_channel", [
+  "in_app",
+  "email",
+  "whatsapp",
+  "sms",
+]);
+
+export const notificationDeliveryStatusEnum = pgEnum(
+  "notification_delivery_status",
+  [
+    "pending",
+    "processing",
+    "provider_accepted",
+    "delivered",
+    "retry_scheduled",
+    "failed",
+    "suppressed",
+    "cancelled",
+    "delivery_unknown",
+  ]
+);
+
+export const communicationPurposeEnum = pgEnum("communication_purpose", [
+  "service",
+  "marketing",
+  "internal",
+]);
+

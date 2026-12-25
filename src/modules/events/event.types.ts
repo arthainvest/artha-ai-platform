@@ -21,11 +21,54 @@ export const IMPLEMENTED_EVENT_TYPES = [
   "knowledge.document_approved",
   "knowledge.approval_revoked",
   "automation.manual_triggered",
+  "follow_up_task.created",
+  "follow_up_task.assigned",
+  "follow_up_task.rescheduled",
+  "follow_up_task.completed",
+  "follow_up_task.cancelled",
+  "follow_up_task.due",
+  "notification.requested",
+  "notification.created",
+  "notification.delivery_failed",
+  "consent.granted",
+  "consent.withdrawn",
 ] as const;
 
-export const RESERVED_B8_EVENT_TYPES = [
-  "notification.requested",
-  "follow_up_task.due",
+export const RESERVED_B8_EVENT_TYPES = [] as const;
+
+/**
+ * Subset of events eligible for user-configured automation triggers.
+ * Notification and consent events are excluded to prevent recursive loops
+ * and unauthorized communication side effects.
+ */
+export const AUTOMATION_TRIGGER_ELIGIBLE_EVENTS = [
+  "contact.created",
+  "contact.updated",
+  "contact.archived",
+  "lead.created",
+  "lead.updated",
+  "lead.status_changed",
+  "lead.assigned",
+  "lead.converted",
+  "lead.lost",
+  "conversation.created",
+  "conversation.assigned",
+  "conversation.closed",
+  "conversation.reopened",
+  "conversation.handoff_requested",
+  "conversation.ai_paused",
+  "conversation.ai_resumed",
+  "message.received",
+  "message.sent",
+  "ai.intent_classified",
+  "knowledge.document_approved",
+  "knowledge.approval_revoked",
+  "automation.manual_triggered",
+  "follow_up_task.created",
+  "follow_up_task.assigned",
+  "follow_up_task.rescheduled",
+  "follow_up_task.completed",
+  "follow_up_task.cancelled",
 ] as const;
 
 export type ImplementedEventType = (typeof IMPLEMENTED_EVENT_TYPES)[number];

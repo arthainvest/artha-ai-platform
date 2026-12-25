@@ -22,4 +22,19 @@
 - `next build` requires outbound network access to `fonts.googleapis.com` for `Geist` / `Geist_Mono` in `src/app/layout.tsx` (blocked in offline WSL).
 - Custom `PdfDocumentParser` linearizes complex tables and does not support OCR or CMap/CID fonts; `LocalDocumentStorage` is dev-only.
 - Live PostgreSQL, `pgvector`, `SKIP LOCKED` worker concurrency, OpenAI, and Anthropic integrations are pending external credentials.
-- Notification delivery (`notification.requested`) and full task-management APIs are deferred to B8.
+
+## Backend Phase B8: Follow-Up Task Management, Notifications, Reminders & Consent-Aware Communication
+**Status:** Complete (Local implementation, incremental Drizzle migration `drizzle/0005_productive_donald_blake.sql`, lint/typecheck, and unit/API tests verified; live PostgreSQL, worker concurrency, and Resend email delivery pending external credentials; WhatsApp Cloud API delivery explicitly deferred)
+
+### Completed in Phase B8
+
+- Extended `follow_up_tasks` and added `task_reminders`, `notifications`, `notification_preferences`, `notification_deliveries`, and `consent_records.recorded_by_user_id` (`drizzle/0005_productive_donald_blake.sql`).
+- Added B8 RBAC permissions (`tasks:complete`, `tasks:cancel`, `notifications:read`, `notifications:manage_own`, `consent:read`, `consent:manage`, `communications:read`, `communications:manage`) and 15 B8 audit actions.
+- Implemented complete follow-up task lifecycle (`src/modules/tasks/`), durable UTC reminder scheduling/cancellation (`task.reminders.ts`), and shared `createFollowUpTaskInternal`.
+- Implemented recipient-isolated internal notifications (`notifications`) and user-scoped preferences (`notification_preferences`).
+- Implemented append-only consent management (`src/modules/consent/`) with deterministic ordering, centralized communication policy (`src/modules/communications/communication.policy.ts`), and deferred WhatsApp foundation (`whatsapp.foundation.ts`).
+- Implemented durable delivery queue (`notification_deliveries`), `DisabledEmailProvider`, `ResendEmailProvider`, `MockEmailProvider`, restricted template renderer, ambiguous-outcome handling, and `notifications:worker` / `notifications:run-once` CLI.
+- Connected B7 `enqueue_internal_notification` to durable internal notification creation and excluded notification/consent events from user-configurable automation triggers.
+- Implemented 15 B8 REST API route handlers under `src/app/api/organizations/[organizationId]/{tasks,notifications,contacts/[contactId]/consents,communications/deliveries}`.
+- Added unit/API tests (`tests/tasks-reminders.test.ts`, `tests/notifications-consent-delivery.test.ts`, `tests/tasks-notifications-api.test.ts`) and extended `tests/db-integration.test.ts`.
+- Created 8 B8 documentation files (`docs/TASK_*.md`, `docs/NOTIFICATION*.md`, `docs/CONSENT_MANAGEMENT.md`, `docs/COMMUNICATION_PROVIDERS.md`).

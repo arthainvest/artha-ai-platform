@@ -123,6 +123,14 @@ See:
 - [docs/AUTOMATION_WORKER.md](docs/AUTOMATION_WORKER.md) — PostgreSQL worker, leases, and retry recovery.
 - [docs/AUTOMATION_SECURITY.md](docs/AUTOMATION_SECURITY.md) — Authorization, loop prevention, and safety.
 - [docs/AUTOMATION_API.md](docs/AUTOMATION_API.md) — Automation REST API reference.
+- [docs/TASK_MANAGEMENT.md](docs/TASK_MANAGEMENT.md) — Follow-up task lifecycle, assignment, and automation sharing.
+- [docs/TASK_REMINDERS.md](docs/TASK_REMINDERS.md) — Durable reminder scheduling, rescheduling, and cancellation.
+- [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md) — Internal notification inbox and preferences.
+- [docs/NOTIFICATION_DELIVERY.md](docs/NOTIFICATION_DELIVERY.md) — Delivery lifecycle, idempotency, and ambiguous outcomes.
+- [docs/CONSENT_MANAGEMENT.md](docs/CONSENT_MANAGEMENT.md) — Channel/purpose consent history and communication policy.
+- [docs/COMMUNICATION_PROVIDERS.md](docs/COMMUNICATION_PROVIDERS.md) — Email provider abstraction and deferred WhatsApp foundation.
+- [docs/NOTIFICATION_WORKER.md](docs/NOTIFICATION_WORKER.md) — Reminder & delivery worker commands and lease fencing.
+- [docs/TASK_NOTIFICATION_API.md](docs/TASK_NOTIFICATION_API.md) — Tasks, notifications, consent, and delivery REST APIs.
 
 ## Development Roadmap
 
@@ -134,4 +142,5 @@ See:
 - **Phase B5 (Complete — Local):** AI Engine, Anthropic Claude provider abstraction, bounded context builder, financial-safety prompt templates, intent classification, lead extraction proposals, safe tool registry, orchestration with concurrency/idempotency guards, and unit/API tests.
 - **Phase B6 (Complete — Local):** Knowledge Base, Document Ingestion (PDF/TXT/Markdown), Deterministic Chunking, OpenAI Embedding Provider, PostgreSQL `pgvector` + Full-Text Hybrid Retrieval (RRF), Version-Specific Approval/Revocation, Citation Validation, Prompt-Injection Defense, and RAG Integration with B5.
 - **Phase B7 (Complete — Local):** Event-Driven Automation Engine, Transactional Outbox (`domain_events`), Condition Evaluator, Whitelisted Action Registry, Follow-up Task Foundation, Notification Request Boundary, PostgreSQL Worker (`FOR UPDATE SKIP LOCKED` + Leases), Loop Prevention, Dry-Run Simulation, and REST API routes.
-- **Phase B8+ (Pending):** Notifications delivery, follow-up task management APIs, and external channel integrations.
+- **Phase B8 (Complete — Local):** Follow-up Task Management & Lifecycle, Durable Task Reminders, Recipient-Isolated Internal Notifications & Preferences, Consent Management & Communication Policy, Durable Notification Delivery (`notification_deliveries`), Disabled/Resend/Mock Email Providers, Deferred WhatsApp Foundation, B7 `enqueue_internal_notification` Integration, and REST API routes.
+- **Phase B9+ (Pending):** Production hardening, observability, and external provider verification.

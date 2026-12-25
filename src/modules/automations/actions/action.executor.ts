@@ -21,6 +21,8 @@ import {
 import { appendSystemMessageInternal } from "@/modules/messages/message.service";
 import { findOrganizationMembership } from "@/modules/organizations/organization.repository";
 import { createFollowUpTaskInternal } from "@/modules/tasks/task.service";
+import { createInternalNotification } from "@/modules/notifications/notification.service";
+import { insertNotificationDelivery } from "@/modules/notifications/delivery/delivery.repository";
 import type { AutomationActionDefinition } from "./action.schemas";
 
 export interface AutomationActionExecutionContext {
@@ -379,13 +381,54 @@ export async function executeAutomationAction(
         }
 
         case "enqueue_internal_notification": {
-          if (action.recipientUserId) {
-            await assertActiveOrgMember(
-              db,
-              ctx.organizationId,
-              action.recipientUserId
+          if (
+            action.recipientType === "specific_user" &&
+            !action.recipientUserId
+          ) {
+            throw new ValidationError(
+              "recipientUserId is required when recipientType is specific_user"
             );
           }
+
+          const targetUserId = action.recipientUserId ?? ctx.authorityUserId;
+          await assertActiveOrgMember(db, ctx.organizationId, targetUserId);
+
+          const notifResult = await createInternalNotification(tx, {
+            organizationId: ctx.organizationId,
+            recipientUserId: targetUserId,
+            notificationType: "automation_notification",
+            title: action.title,
+            body: action.bodyTemplate,
+            resourceType: "automation_run",
+            resourceId: ctx.runId,
+            priority: "medium",
+            idempotencyKey: actionIdempotencyKey,
+            metadata: {
+              ruleId: ctx.ruleId,
+              runId: ctx.runId,
+              recipientType: action.recipientType,
+            },
+          });
+
+          let deliveryJobId: string | null = null;
+          if (action.channel === "email_deferred" && notifResult.notification) {
+            const { delivery } = await insertNotificationDelivery(tx, {
+              organizationId: ctx.organizationId,
+              notificationId: notifResult.notification.id,
+              recipientUserId: targetUserId,
+              channel: "email",
+              purpose: "internal",
+              templateKey: "advisor_task_reminder",
+              idempotencyKey: `${actionIdempotencyKey}:email`,
+              metadata: {
+                title: action.title,
+                summary: action.bodyTemplate,
+                resourceId: ctx.runId,
+              },
+            });
+            deliveryJobId = delivery.id;
+          }
+
           const notifEvent = await publishDomainEvent(tx, {
             organizationId: ctx.organizationId,
             eventType: "notification.requested",
@@ -393,7 +436,9 @@ export async function executeAutomationAction(
             aggregateId: ctx.runId,
             payload: {
               recipientType: action.recipientType,
-              recipientUserId: action.recipientUserId ?? null,
+              recipientUserId: targetUserId,
+              notificationId: notifResult.notification?.id ?? null,
+              deliveryJobId,
               title: action.title,
               channel: action.channel,
               ruleId: ctx.ruleId,
@@ -405,7 +450,13 @@ export async function executeAutomationAction(
             origin: "automation",
             chainDepth: ctx.chainDepth + 1,
           });
-          meta = { notificationEventId: notifEvent.id, deferredToB8: true };
+          meta = {
+            notificationEventId: notifEvent.id,
+            notificationId: notifResult.notification?.id ?? null,
+            notificationCreated: notifResult.created,
+            suppressedByPreference: notifResult.suppressedByPreference,
+            deliveryJobId,
+          };
           break;
         }
       }

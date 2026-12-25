@@ -111,6 +111,60 @@ const serverEnvSchema = z.object({
   AUTOMATION_MAX_CHAIN_DEPTH: z.coerce.number().int().min(1).max(20).default(5),
   AUTOMATION_MAX_ACTIONS: z.coerce.number().int().min(1).max(50).default(10),
   AUTOMATION_MAX_CONDITIONS: z.coerce.number().int().min(1).max(100).default(25),
+  EMAIL_PROVIDER: z.enum(["disabled", "resend", "mock"]).default("disabled"),
+  EMAIL_DELIVERY_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM_ADDRESS: z.string().email().optional(),
+  EMAIL_REPLY_TO_ADDRESS: z.string().email().optional(),
+  NOTIFICATION_WORKER_BATCH_SIZE: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .default(10),
+  NOTIFICATION_WORKER_CONCURRENCY: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .default(2),
+  NOTIFICATION_POLL_INTERVAL_MS: z.coerce
+    .number()
+    .int()
+    .min(200)
+    .max(60000)
+    .default(2000),
+  NOTIFICATION_LEASE_DURATION_MS: z.coerce
+    .number()
+    .int()
+    .min(5000)
+    .max(600000)
+    .default(60000),
+  NOTIFICATION_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
+  NOTIFICATION_RETRY_BASE_MS: z.coerce
+    .number()
+    .int()
+    .min(500)
+    .max(60000)
+    .default(5000),
+  NOTIFICATION_RETRY_MAX_MS: z.coerce
+    .number()
+    .int()
+    .min(5000)
+    .max(3600000)
+    .default(300000),
+  WHATSAPP_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  WHATSAPP_ACCESS_TOKEN: z.string().min(1).optional(),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().min(1).optional(),
+  WHATSAPP_BUSINESS_ACCOUNT_ID: z.string().min(1).optional(),
+  WHATSAPP_WEBHOOK_VERIFY_TOKEN: z.string().min(1).optional(),
+  WHATSAPP_APP_SECRET: z.string().min(1).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -168,6 +222,34 @@ export function getEnv(): ServerEnv {
     AUTOMATION_MAX_ACTIONS: process.env.AUTOMATION_MAX_ACTIONS || undefined,
     AUTOMATION_MAX_CONDITIONS:
       process.env.AUTOMATION_MAX_CONDITIONS || undefined,
+    EMAIL_PROVIDER: process.env.EMAIL_PROVIDER || undefined,
+    EMAIL_DELIVERY_ENABLED: process.env.EMAIL_DELIVERY_ENABLED || undefined,
+    RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
+    EMAIL_FROM_ADDRESS: process.env.EMAIL_FROM_ADDRESS || undefined,
+    EMAIL_REPLY_TO_ADDRESS: process.env.EMAIL_REPLY_TO_ADDRESS || undefined,
+    NOTIFICATION_WORKER_BATCH_SIZE:
+      process.env.NOTIFICATION_WORKER_BATCH_SIZE || undefined,
+    NOTIFICATION_WORKER_CONCURRENCY:
+      process.env.NOTIFICATION_WORKER_CONCURRENCY || undefined,
+    NOTIFICATION_POLL_INTERVAL_MS:
+      process.env.NOTIFICATION_POLL_INTERVAL_MS || undefined,
+    NOTIFICATION_LEASE_DURATION_MS:
+      process.env.NOTIFICATION_LEASE_DURATION_MS || undefined,
+    NOTIFICATION_MAX_ATTEMPTS:
+      process.env.NOTIFICATION_MAX_ATTEMPTS || undefined,
+    NOTIFICATION_RETRY_BASE_MS:
+      process.env.NOTIFICATION_RETRY_BASE_MS || undefined,
+    NOTIFICATION_RETRY_MAX_MS:
+      process.env.NOTIFICATION_RETRY_MAX_MS || undefined,
+    WHATSAPP_ENABLED: process.env.WHATSAPP_ENABLED || undefined,
+    WHATSAPP_ACCESS_TOKEN: process.env.WHATSAPP_ACCESS_TOKEN || undefined,
+    WHATSAPP_PHONE_NUMBER_ID:
+      process.env.WHATSAPP_PHONE_NUMBER_ID || undefined,
+    WHATSAPP_BUSINESS_ACCOUNT_ID:
+      process.env.WHATSAPP_BUSINESS_ACCOUNT_ID || undefined,
+    WHATSAPP_WEBHOOK_VERIFY_TOKEN:
+      process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || undefined,
+    WHATSAPP_APP_SECRET: process.env.WHATSAPP_APP_SECRET || undefined,
   });
 
   if (!parsed.success) {

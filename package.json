@@ -17,7 +17,9 @@
     "db:check": "drizzle-kit check",
     "db:seed": "tsx src/db/seed.ts",
     "automation:worker": "tsx src/modules/automations/execution/workflow.worker.ts",
-    "automation:run-once": "tsx src/modules/automations/execution/workflow.worker.ts --once"
+    "automation:run-once": "tsx src/modules/automations/execution/workflow.worker.ts --once",
+    "notifications:worker": "tsx src/modules/notifications/delivery/delivery.worker.ts",
+    "notifications:run-once": "tsx src/modules/notifications/delivery/delivery.worker.ts --once"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

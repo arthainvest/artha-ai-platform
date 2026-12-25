@@ -44,6 +44,18 @@ export const PERMISSIONS = [
   "tasks:create",
   "tasks:update",
   "tasks:assign",
+  "tasks:complete",
+  "tasks:cancel",
+
+  // Notifications
+  "notifications:read",
+  "notifications:manage_own",
+
+  // Consent & Communications
+  "consent:read",
+  "consent:manage",
+  "communications:read",
+  "communications:manage",
 
   // Audit
   "audit_logs:read",
