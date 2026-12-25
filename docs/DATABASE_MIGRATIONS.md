@@ -40,6 +40,8 @@ CREATE EXTENSION IF NOT EXISTS vector;
 
 before adding `knowledge_chunks.embedding vector(1536)` and `idx_knowledge_chunks_content_fts` (GIN full-text index). Ensure the target PostgreSQL/Neon database user has permission to enable the `vector` extension.
 
+Migration `drizzle/0004_easy_mikhail_rasputin.sql` adds `domain_events` (transactional outbox), `automation_action_runs` (action-level idempotency), rule versioning/scheduling columns on `automation_rules` / `automation_runs`, and `follow_up_tasks.idempotency_key`.
+
 In `.env.local`:
 
 ```env

@@ -117,6 +117,12 @@ See:
 - [docs/RAG_ARCHITECTURE.md](docs/RAG_ARCHITECTURE.md) — Hybrid vector + lexical retrieval and citation validation.
 - [docs/KNOWLEDGE_APPROVAL.md](docs/KNOWLEDGE_APPROVAL.md) — Version-specific approval and revocation workflow.
 - [docs/KNOWLEDGE_API.md](docs/KNOWLEDGE_API.md) — Knowledge REST API reference.
+- [docs/AUTOMATION_ARCHITECTURE.md](docs/AUTOMATION_ARCHITECTURE.md) — Event-driven automation engine & outbox.
+- [docs/DOMAIN_EVENTS.md](docs/DOMAIN_EVENTS.md) — Supported domain events and correlation tracking.
+- [docs/AUTOMATION_RULES.md](docs/AUTOMATION_RULES.md) — Triggers, condition operators, and whitelisted actions.
+- [docs/AUTOMATION_WORKER.md](docs/AUTOMATION_WORKER.md) — PostgreSQL worker, leases, and retry recovery.
+- [docs/AUTOMATION_SECURITY.md](docs/AUTOMATION_SECURITY.md) — Authorization, loop prevention, and safety.
+- [docs/AUTOMATION_API.md](docs/AUTOMATION_API.md) — Automation REST API reference.
 
 ## Development Roadmap
 
@@ -127,4 +133,5 @@ See:
 - **Phase B4 (Complete — Local):** Conversation Engine, Append-Only Message Persistence, Human Handoff, AI Pause/Resume, Website Channel Adapter Foundation, REST API routes, and unit/API tests.
 - **Phase B5 (Complete — Local):** AI Engine, Anthropic Claude provider abstraction, bounded context builder, financial-safety prompt templates, intent classification, lead extraction proposals, safe tool registry, orchestration with concurrency/idempotency guards, and unit/API tests.
 - **Phase B6 (Complete — Local):** Knowledge Base, Document Ingestion (PDF/TXT/Markdown), Deterministic Chunking, OpenAI Embedding Provider, PostgreSQL `pgvector` + Full-Text Hybrid Retrieval (RRF), Version-Specific Approval/Revocation, Citation Validation, Prompt-Injection Defense, and RAG Integration with B5.
-- **Phase B7+ (Pending):** Automation workflows, follow-up tasks, notifications, and external channel integrations.
+- **Phase B7 (Complete — Local):** Event-Driven Automation Engine, Transactional Outbox (`domain_events`), Condition Evaluator, Whitelisted Action Registry, Follow-up Task Foundation, Notification Request Boundary, PostgreSQL Worker (`FOR UPDATE SKIP LOCKED` + Leases), Loop Prevention, Dry-Run Simulation, and REST API routes.
+- **Phase B8+ (Pending):** Notifications delivery, follow-up task management APIs, and external channel integrations.

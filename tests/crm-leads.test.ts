@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "@/db";
 import * as activityService from "@/modules/activities/activity.service";
 import * as auditService from "@/modules/audit/audit.service";
+import * as eventPublisher from "@/modules/events/event.publisher";
 import { sanitizeAuditMetadata } from "@/modules/audit/audit.service";
 import {
   ConflictError,
@@ -135,6 +136,12 @@ describe("lead status transition policy", () => {
 });
 
 describe("lead service & audit hygiene", () => {
+  beforeEach(() => {
+    vi.spyOn(eventPublisher, "publishDomainEvent").mockResolvedValue(
+      {} as never
+    );
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });

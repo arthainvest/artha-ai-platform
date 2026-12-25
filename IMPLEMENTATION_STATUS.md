@@ -1,21 +1,25 @@
 # Implementation Status
 
-## Phase 0 – Backend Phase B5
-**Status:** Complete (Local; live DB, Clerk, and Anthropic integrations pending external credentials)
+## Phase 0 – Backend Phase B6
+**Status:** Complete (Local; live DB, pgvector, Clerk, OpenAI, and Anthropic integrations pending external credentials)
 
-## Backend Phase B6: Knowledge Base, Document Ingestion, Embeddings & RAG
-**Status:** Complete (Local implementation, pgvector migration, builds, and mocked unit/security tests verified; live PostgreSQL/pgvector, OpenAI, and Anthropic integration tests pending external credentials)
+## Backend Phase B7: Event-Driven Automation, Workflow Execution & Background Processing
+**Status:** Complete (Local implementation, incremental Drizzle migration, lint/typecheck, and unit/API tests verified; live PostgreSQL worker/concurrency tests pending `DATABASE_URL` / `TEST_DATABASE_URL`)
 
-### Completed in Phase B6
+### Completed in Phase B7
 
-- **Targeted B5 Security Fixes:** Scoped `idempotencyKey` to `(organizationId, conversationId)`, added `findConversationByIdForUpdate()` row-level locking, and moved escalation handoff into the persistence transaction (`applyHandoffInTransaction`).
-- **Database & pgvector:** Extended `knowledge_documents` (versioning, contentHash, approval metadata, archival) and `knowledge_chunks` (`vector(1536)`, GIN full-text index, versioned unique index); generated `drizzle/0003_absurd_vermin.sql` with `CREATE EXTENSION IF NOT EXISTS vector;`.
-- **Storage, Parsers & Chunking:** Implemented path-safe `LocalDocumentStorage`, TXT/Markdown/pure-Node PDF parsers (with encrypted & scanned PDF rejection), and deterministic chunking.
-- **Embeddings & Hybrid Retrieval:** Implemented `OpenAiEmbeddingProvider` (`text-embedding-3-small`, 1536 dims, batching, retries, vector validation), `pgvector` search, PostgreSQL full-text search, Reciprocal Rank Fusion (`hybrid-search.ts`), and `lexical_only` fallback.
-- **Approval, API & RAG Integration:** Implemented version-specific approval/rejection/revocation, 9 Knowledge REST API route handlers, prompt-injection defense (`b6-v1.1.0`), and strict citation validation in `ai.orchestrator.ts`.
-- **Tests & Docs:** Added `tests/knowledge-parsers-chunker.test.ts`, `tests/knowledge-embeddings-retrieval.test.ts`, `tests/knowledge-approval-api.test.ts`, extended `tests/ai-orchestrator-api.test.ts` and `tests/db-integration.test.ts`, and created 6 knowledge docs.
+- Added `domain_events`, `automation_action_runs`, rule versioning/scheduling columns on `automation_rules`/`automation_runs`, and `follow_up_tasks.idempotency_key` (`drizzle/0004_easy_mikhail_rasputin.sql`).
+- Added `automations:execute` RBAC permission (`owner`, `admin`, `manager`) and 12 automation audit actions.
+- Implemented typed domain events and transactional outbox (`src/modules/events/`) integrated into B3–B6 domain mutations.
+- Implemented declarative condition evaluator (`all`/`any`, exact decimal comparisons, prototype-pollution protection) and 8 whitelisted automation actions (`src/modules/automations/`), including reusable `createFollowUpTaskInternal` (`src/modules/tasks/task.service.ts`) and deferred `notification.requested` event boundary.
+- Implemented PostgreSQL worker (`FOR UPDATE SKIP LOCKED`, fenced leases, exponential backoff with jitter, scheduled trigger non-burst catch-up, and loop prevention) + `automation:worker` / `automation:run-once` scripts.
+- Implemented all 8 Automation REST API route handlers under `src/app/api/organizations/[organizationId]/automations/**`.
+- Added unit/API tests (`tests/automations-rules-conditions.test.ts`, `tests/automations-events-execution.test.ts`, `tests/automations-api.test.ts`) and extended `tests/db-integration.test.ts`.
+- Created 6 automation docs (`docs/AUTOMATION_*.md`, `docs/DOMAIN_EVENTS.md`).
 
-### Pending External Configuration
+### Known Limitations (B6 & B7)
 
-- Configure `DATABASE_URL`, `TEST_DATABASE_URL`, Clerk keys, `ANTHROPIC_API_KEY`, and `OPENAI_API_KEY` in `.env.local`.
-- Run `pnpm db:migrate` (ensuring `vector` extension is enabled) and `pnpm test` with `TEST_DATABASE_URL` configured.
+- `next build` requires outbound network access to `fonts.googleapis.com` for `Geist` / `Geist_Mono` in `src/app/layout.tsx` (blocked in offline WSL).
+- Custom `PdfDocumentParser` linearizes complex tables and does not support OCR or CMap/CID fonts; `LocalDocumentStorage` is dev-only.
+- Live PostgreSQL, `pgvector`, `SKIP LOCKED` worker concurrency, OpenAI, and Anthropic integrations are pending external credentials.
+- Notification delivery (`notification.requested`) and full task-management APIs are deferred to B8.

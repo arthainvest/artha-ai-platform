@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "@/db";
 import * as auditService from "@/modules/audit/audit.service";
+import * as eventPublisher from "@/modules/events/event.publisher";
 import {
   NotFoundError,
   ValidationError,
@@ -80,6 +81,12 @@ describe("contact normalization and schema validation", () => {
 });
 
 describe("contact service", () => {
+  beforeEach(() => {
+    vi.spyOn(eventPublisher, "publishDomainEvent").mockResolvedValue(
+      {} as never
+    );
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });

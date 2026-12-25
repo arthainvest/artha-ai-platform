@@ -139,9 +139,25 @@ export const automationRunStatusEnum = pgEnum("automation_run_status", [
   "pending",
   "running",
   "succeeded",
+  "skipped",
+  "retry_scheduled",
   "failed",
   "cancelled",
 ]);
+
+export const domainEventStatusEnum = pgEnum("domain_event_status", [
+  "pending",
+  "processing",
+  "processed",
+  "retry_scheduled",
+  "failed",
+  "dead_letter",
+]);
+
+export const automationActionRunStatusEnum = pgEnum(
+  "automation_action_run_status",
+  ["pending", "running", "succeeded", "failed", "skipped"]
+);
 
 export const taskStatusEnum = pgEnum("task_status", [
   "pending",

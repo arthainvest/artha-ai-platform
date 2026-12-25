@@ -1,5 +1,6 @@
 import { getDb, type Database } from "@/db";
 import { recordAuditLog } from "@/modules/audit/audit.service";
+import { publishDomainEvent } from "@/modules/events/event.publisher";
 import {
   NotFoundError,
   UnprocessableEntityError,
@@ -111,6 +112,20 @@ export async function approveKnowledgeDocument(
         approvedVersion: row.approvedVersion,
         contentHash: row.approvedContentHash,
       },
+    });
+
+    await publishDomainEvent(tx, {
+      organizationId,
+      eventType: "knowledge.document_approved",
+      aggregateType: "knowledge_document",
+      aggregateId: row.id,
+      payload: {
+        documentId: row.id,
+        approvedVersion: row.approvedVersion,
+      },
+      actorType: "user",
+      actorUserId: context.user.id,
+      origin: "api",
     });
 
     return row;
@@ -249,6 +264,20 @@ export async function revokeKnowledgeApproval(
         revokedVersion: existing.approvedVersion,
         reason: parsedInput.data.reason,
       },
+    });
+
+    await publishDomainEvent(tx, {
+      organizationId,
+      eventType: "knowledge.approval_revoked",
+      aggregateType: "knowledge_document",
+      aggregateId: row.id,
+      payload: {
+        documentId: row.id,
+        revokedVersion: existing.approvedVersion,
+      },
+      actorType: "user",
+      actorUserId: context.user.id,
+      origin: "api",
     });
 
     return row;

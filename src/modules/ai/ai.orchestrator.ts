@@ -1,6 +1,7 @@
 import { getEnv } from "@/config/env";
 import { getDb, type Database } from "@/db";
 import { recordAuditLog } from "@/modules/audit/audit.service";
+import { publishDomainEvent } from "@/modules/events/event.publisher";
 import {
   NotFoundError,
   UnprocessableEntityError,
@@ -351,6 +352,25 @@ export async function processConversationWithAi(
         inputTokens: providerResponse.usage.inputTokens,
         outputTokens: providerResponse.usage.outputTokens,
       },
+    });
+
+    await publishDomainEvent(tx, {
+      organizationId,
+      eventType: "ai.intent_classified",
+      aggregateType: "conversation",
+      aggregateId: conversationId,
+      payload: {
+        conversationId,
+        contactId: lockedConv.contactId,
+        leadId: lockedConv.leadId,
+        agentId: agent.id,
+        intent: modelOutput.intent.intent,
+        confidence: modelOutput.intent.confidence,
+        requiresHuman: modelOutput.intent.requiresHuman,
+      },
+      actorType: "ai_agent",
+      actorUserId: authContext.user.id,
+      origin: "ai",
     });
 
     const hasProposals = evaluatedTools.some((t) => t.status === "proposed");

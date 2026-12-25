@@ -5,6 +5,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { contacts } from "./contacts";
@@ -30,6 +31,7 @@ export const followUpTasks = pgTable(
     dueAt: timestamp("due_at", { withTimezone: true, mode: "date" }).notNull(),
     status: taskStatusEnum("status").notNull().default("pending"),
     priority: priorityEnum("priority").notNull().default("medium"),
+    idempotencyKey: text("idempotency_key"),
     completedAt: timestamp("completed_at", {
       withTimezone: true,
       mode: "date",
@@ -64,6 +66,9 @@ export const followUpTasks = pgTable(
       table.organizationId,
       table.contactId
     ),
+    uniqueIndex("uq_follow_up_tasks_org_idempotency")
+      .on(table.organizationId, table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} IS NOT NULL`),
   ]
 );
 

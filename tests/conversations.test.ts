@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "@/db";
 import * as auditService from "@/modules/audit/audit.service";
+import * as eventPublisher from "@/modules/events/event.publisher";
 import {
   ForbiddenError,
   NotFoundError,
@@ -99,6 +100,12 @@ describe("conversation lifecycle transitions & schema", () => {
 });
 
 describe("conversation creation, assignment, handoff & AI controls", () => {
+  beforeEach(() => {
+    vi.spyOn(eventPublisher, "publishDomainEvent").mockResolvedValue(
+      {} as never
+    );
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });

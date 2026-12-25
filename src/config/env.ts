@@ -81,6 +81,36 @@ const serverEnvSchema = z.object({
     .min(500)
     .max(50000)
     .default(12000),
+  AUTOMATION_WORKER_BATCH_SIZE: z.coerce.number().int().min(1).max(100).default(10),
+  AUTOMATION_WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(2),
+  AUTOMATION_POLL_INTERVAL_MS: z.coerce
+    .number()
+    .int()
+    .min(200)
+    .max(60000)
+    .default(2000),
+  AUTOMATION_LEASE_DURATION_MS: z.coerce
+    .number()
+    .int()
+    .min(5000)
+    .max(600000)
+    .default(60000),
+  AUTOMATION_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(3),
+  AUTOMATION_RETRY_BASE_MS: z.coerce
+    .number()
+    .int()
+    .min(500)
+    .max(60000)
+    .default(5000),
+  AUTOMATION_RETRY_MAX_MS: z.coerce
+    .number()
+    .int()
+    .min(5000)
+    .max(3600000)
+    .default(300000),
+  AUTOMATION_MAX_CHAIN_DEPTH: z.coerce.number().int().min(1).max(20).default(5),
+  AUTOMATION_MAX_ACTIONS: z.coerce.number().int().min(1).max(50).default(10),
+  AUTOMATION_MAX_CONDITIONS: z.coerce.number().int().min(1).max(100).default(25),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -122,6 +152,22 @@ export function getEnv(): ServerEnv {
     KNOWLEDGE_CHUNK_OVERLAP: process.env.KNOWLEDGE_CHUNK_OVERLAP || undefined,
     RAG_TOP_K: process.env.RAG_TOP_K || undefined,
     RAG_MAX_CONTEXT_CHARS: process.env.RAG_MAX_CONTEXT_CHARS || undefined,
+    AUTOMATION_WORKER_BATCH_SIZE:
+      process.env.AUTOMATION_WORKER_BATCH_SIZE || undefined,
+    AUTOMATION_WORKER_CONCURRENCY:
+      process.env.AUTOMATION_WORKER_CONCURRENCY || undefined,
+    AUTOMATION_POLL_INTERVAL_MS:
+      process.env.AUTOMATION_POLL_INTERVAL_MS || undefined,
+    AUTOMATION_LEASE_DURATION_MS:
+      process.env.AUTOMATION_LEASE_DURATION_MS || undefined,
+    AUTOMATION_MAX_ATTEMPTS: process.env.AUTOMATION_MAX_ATTEMPTS || undefined,
+    AUTOMATION_RETRY_BASE_MS: process.env.AUTOMATION_RETRY_BASE_MS || undefined,
+    AUTOMATION_RETRY_MAX_MS: process.env.AUTOMATION_RETRY_MAX_MS || undefined,
+    AUTOMATION_MAX_CHAIN_DEPTH:
+      process.env.AUTOMATION_MAX_CHAIN_DEPTH || undefined,
+    AUTOMATION_MAX_ACTIONS: process.env.AUTOMATION_MAX_ACTIONS || undefined,
+    AUTOMATION_MAX_CONDITIONS:
+      process.env.AUTOMATION_MAX_CONDITIONS || undefined,
   });
 
   if (!parsed.success) {

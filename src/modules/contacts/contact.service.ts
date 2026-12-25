@@ -4,6 +4,7 @@ import {
   type PaginatedResult,
 } from "@/lib/pagination";
 import { recordAuditLog } from "@/modules/audit/audit.service";
+import { publishDomainEvent } from "@/modules/events/event.publisher";
 import {
   NotFoundError,
   ValidationError,
@@ -158,6 +159,22 @@ export async function createContact(
       },
     });
 
+    await publishDomainEvent(tx, {
+      organizationId,
+      eventType: "contact.created",
+      aggregateType: "contact",
+      aggregateId: row.id,
+      payload: {
+        contactId: row.id,
+        source: row.source,
+        lifecycleStatus: row.lifecycleStatus,
+        assignedUserId: row.assignedUserId,
+      },
+      actorType: "user",
+      actorUserId: context.user.id,
+      origin: "api",
+    });
+
     return row;
   });
 
@@ -277,6 +294,21 @@ export async function updateContact(
       },
     });
 
+    await publishDomainEvent(tx, {
+      organizationId,
+      eventType: "contact.updated",
+      aggregateType: "contact",
+      aggregateId: row.id,
+      payload: {
+        contactId: row.id,
+        lifecycleStatus: row.lifecycleStatus,
+        updatedFields: Object.keys(input),
+      },
+      actorType: "user",
+      actorUserId: context.user.id,
+      origin: "api",
+    });
+
     return row;
   });
 
@@ -322,6 +354,20 @@ export async function archiveContact(
       metadata: {
         previousLifecycleStatus: existing.lifecycleStatus,
       },
+    });
+
+    await publishDomainEvent(tx, {
+      organizationId,
+      eventType: "contact.archived",
+      aggregateType: "contact",
+      aggregateId: row.id,
+      payload: {
+        contactId: row.id,
+        previousLifecycleStatus: existing.lifecycleStatus,
+      },
+      actorType: "user",
+      actorUserId: context.user.id,
+      origin: "api",
     });
 
     return row;

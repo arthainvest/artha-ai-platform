@@ -5,6 +5,7 @@ import {
 } from "@/lib/pagination";
 import { recordLeadActivity } from "@/modules/activities/activity.service";
 import { recordAuditLog } from "@/modules/audit/audit.service";
+import { publishDomainEvent } from "@/modules/events/event.publisher";
 import {
   NotFoundError,
   UnprocessableEntityError,
@@ -153,6 +154,27 @@ export async function createLead(
         priority: lead.priority,
         assignedUserId: lead.assignedUserId,
       },
+    });
+
+    await publishDomainEvent(tx, {
+      organizationId,
+      eventType: "lead.created",
+      aggregateType: "lead",
+      aggregateId: lead.id,
+      payload: {
+        leadId: lead.id,
+        contactId: lead.contactId,
+        leadStatus: lead.status,
+        priority: lead.priority,
+        source: lead.source,
+        productInterest: lead.productInterest,
+        assignedUserId: lead.assignedUserId,
+        budgetMin: lead.budgetMin,
+        budgetMax: lead.budgetMax,
+      },
+      actorType: "user",
+      actorUserId: context.user.id,
+      origin: "api",
     });
 
     return lead;
@@ -310,6 +332,24 @@ export async function updateLead(
       metadata: { updatedFields },
     });
 
+    await publishDomainEvent(tx, {
+      organizationId,
+      eventType: "lead.updated",
+      aggregateType: "lead",
+      aggregateId: row.id,
+      payload: {
+        leadId: row.id,
+        contactId: row.contactId,
+        leadStatus: row.status,
+        priority: row.priority,
+        productInterest: row.productInterest,
+        updatedFields,
+      },
+      actorType: "user",
+      actorUserId: context.user.id,
+      origin: "api",
+    });
+
     return row;
   });
 
@@ -383,6 +423,41 @@ export async function changeLeadStatus(
       },
     });
 
+    await publishDomainEvent(tx, {
+      organizationId,
+      eventType: "lead.status_changed",
+      aggregateType: "lead",
+      aggregateId: row.id,
+      payload: {
+        leadId: row.id,
+        contactId: row.contactId,
+        fromStatus: decision.fromStatus,
+        leadStatus: decision.toStatus,
+        priority: row.priority,
+      },
+      actorType: "user",
+      actorUserId: context.user.id,
+      origin: "api",
+    });
+
+    if (decision.toStatus === "converted" || decision.toStatus === "lost") {
+      await publishDomainEvent(tx, {
+        organizationId,
+        eventType:
+          decision.toStatus === "converted" ? "lead.converted" : "lead.lost",
+        aggregateType: "lead",
+        aggregateId: row.id,
+        payload: {
+          leadId: row.id,
+          contactId: row.contactId,
+          leadStatus: decision.toStatus,
+        },
+        actorType: "user",
+        actorUserId: context.user.id,
+        origin: "api",
+      });
+    }
+
     return row;
   });
 
@@ -455,6 +530,24 @@ export async function assignLead(
         newAssigneeId: nextAssignee,
       },
     });
+
+    if (previousAssignee !== nextAssignee) {
+      await publishDomainEvent(tx, {
+        organizationId,
+        eventType: "lead.assigned",
+        aggregateType: "lead",
+        aggregateId: row.id,
+        payload: {
+          leadId: row.id,
+          contactId: row.contactId,
+          previousAssigneeId: previousAssignee,
+          assignedUserId: nextAssignee,
+        },
+        actorType: "user",
+        actorUserId: context.user.id,
+        origin: "api",
+      });
+    }
 
     return row;
   });

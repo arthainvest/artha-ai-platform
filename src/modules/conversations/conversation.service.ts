@@ -5,6 +5,7 @@ import {
   type PaginatedResult,
 } from "@/lib/pagination";
 import { recordAuditLog } from "@/modules/audit/audit.service";
+import { publishDomainEvent } from "@/modules/events/event.publisher";
 import {
   ForbiddenError,
   NotFoundError,
@@ -164,6 +165,24 @@ export async function createConversation(
       },
     });
 
+    await publishDomainEvent(tx, {
+      organizationId,
+      eventType: "conversation.created",
+      aggregateType: "conversation",
+      aggregateId: row.id,
+      payload: {
+        conversationId: row.id,
+        contactId: row.contactId,
+        leadId: row.leadId,
+        channel: row.channel,
+        conversationStatus: row.status,
+        aiEnabled: row.aiEnabled,
+      },
+      actorType: "user",
+      actorUserId: context.user.id,
+      origin: "api",
+    });
+
     return row;
   });
 
@@ -312,6 +331,31 @@ export async function updateConversation(
       },
     });
 
+    if (
+      transition &&
+      (transition.toStatus === "closed" ||
+        (transition.fromStatus === "closed" && transition.toStatus === "open"))
+    ) {
+      await publishDomainEvent(tx, {
+        organizationId,
+        eventType:
+          transition.toStatus === "closed"
+            ? "conversation.closed"
+            : "conversation.reopened",
+        aggregateType: "conversation",
+        aggregateId: row.id,
+        payload: {
+          conversationId: row.id,
+          contactId: row.contactId,
+          leadId: row.leadId,
+          conversationStatus: row.status,
+        },
+        actorType: "user",
+        actorUserId: context.user.id,
+        origin: "api",
+      });
+    }
+
     return row;
   });
 
@@ -392,6 +436,24 @@ export async function assignConversation(
         newAssigneeId: nextAssignee,
       },
     });
+
+    if (previousAssignee !== nextAssignee) {
+      await publishDomainEvent(tx, {
+        organizationId,
+        eventType: "conversation.assigned",
+        aggregateType: "conversation",
+        aggregateId: row.id,
+        payload: {
+          conversationId: row.id,
+          contactId: row.contactId,
+          previousAssigneeId: previousAssignee,
+          assignedUserId: nextAssignee,
+        },
+        actorType: "user",
+        actorUserId: context.user.id,
+        origin: "api",
+      });
+    }
 
     return row;
   });

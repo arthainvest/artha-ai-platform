@@ -10,6 +10,7 @@ import {
   recordAuditLog,
   sanitizeAuditMetadata,
 } from "@/modules/audit/audit.service";
+import { publishDomainEvent } from "@/modules/events/event.publisher";
 import {
   ForbiddenError,
   NotFoundError,
@@ -167,6 +168,23 @@ export async function sendAdvisorMessage(
           contentType: message.contentType,
         },
       });
+
+      await publishDomainEvent(tx, {
+        organizationId,
+        eventType: "message.sent",
+        aggregateType: "message",
+        aggregateId: message.id,
+        payload: {
+          messageId: message.id,
+          conversationId,
+          contactId: existing.contactId,
+          senderType: "user",
+          contentType: message.contentType,
+        },
+        actorType: "user",
+        actorUserId: context.user.id,
+        origin: "api",
+      });
     }
 
     return { message, created };
@@ -232,6 +250,23 @@ export async function appendCustomerMessageInternal(
         input.conversationId,
         { lastMessageAt: message.createdAt }
       );
+
+      await publishDomainEvent(tx, {
+        organizationId: input.organizationId,
+        eventType: "message.received",
+        aggregateType: "message",
+        aggregateId: message.id,
+        payload: {
+          messageId: message.id,
+          conversationId: input.conversationId,
+          contactId: input.contactId,
+          senderType: "contact",
+          contentType: message.contentType,
+        },
+        actorType: "system",
+        actorUserId: null,
+        origin: "api",
+      });
     }
 
     return { message, created };

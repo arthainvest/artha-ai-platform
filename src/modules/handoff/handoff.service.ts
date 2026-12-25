@@ -1,5 +1,6 @@
 import { getDb, type Database } from "@/db";
 import { type DbExecutor, recordAuditLog } from "@/modules/audit/audit.service";
+import { publishDomainEvent } from "@/modules/events/event.publisher";
 import {
   ForbiddenError,
   NotFoundError,
@@ -161,6 +162,24 @@ export async function applyHandoffInTransaction(
       previousAssigneeId: existing.assignedUserId,
       newAssigneeId: targetAssignee,
     },
+  });
+
+  await publishDomainEvent(tx, {
+    organizationId,
+    eventType: "conversation.handoff_requested",
+    aggregateType: "conversation",
+    aggregateId: row.id,
+    payload: {
+      conversationId: row.id,
+      contactId: row.contactId,
+      leadId: row.leadId,
+      assignedUserId: targetAssignee,
+      aiEnabled: false,
+      conversationStatus: row.status,
+    },
+    actorType: "user",
+    actorUserId,
+    origin: "api",
   });
 
   return row;

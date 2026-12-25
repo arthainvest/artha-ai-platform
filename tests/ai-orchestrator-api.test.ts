@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as listAgentsRoute } from "@/app/api/organizations/[organizationId]/ai/agents/route";
 import { POST as processAiRoute } from "@/app/api/organizations/[organizationId]/conversations/[conversationId]/ai/process/route";
 import type { Database } from "@/db";
@@ -11,6 +11,7 @@ import {
 import * as aiRepo from "@/modules/ai/ai.repository";
 import * as aiService from "@/modules/ai/ai.service";
 import * as auditService from "@/modules/audit/audit.service";
+import * as eventPublisher from "@/modules/events/event.publisher";
 import {
   ForbiddenError,
   UnauthenticatedError,
@@ -67,6 +68,12 @@ function createMockTxDb() {
 }
 
 describe("AI orchestrator & B5 security regressions", () => {
+  beforeEach(() => {
+    vi.spyOn(eventPublisher, "publishDomainEvent").mockResolvedValue(
+      {} as never
+    );
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });

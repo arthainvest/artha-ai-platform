@@ -14,6 +14,7 @@ export * from "./products";
 export * from "./conversations";
 export * from "./messages";
 export * from "./ai-agents";
+export * from "./events";
 export * from "./automations";
 export * from "./tasks";
 export * from "./consent";

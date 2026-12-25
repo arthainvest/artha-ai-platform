@@ -37,6 +37,7 @@ export const PERMISSIONS = [
   // Automation
   "automations:read",
   "automations:manage",
+  "automations:execute",
 
   // Tasks
   "tasks:read",

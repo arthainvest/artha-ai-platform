@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as approveDocRoute } from "@/app/api/organizations/[organizationId]/knowledge/documents/[documentId]/approve/route";
 import { GET as listChunksRoute } from "@/app/api/organizations/[organizationId]/knowledge/documents/[documentId]/chunks/route";
 import { DELETE as archiveDocRoute } from "@/app/api/organizations/[organizationId]/knowledge/documents/[documentId]/route";
@@ -7,6 +7,7 @@ import { POST as createDocRoute } from "@/app/api/organizations/[organizationId]
 import { POST as searchRoute } from "@/app/api/organizations/[organizationId]/knowledge/search/route";
 import type { Database } from "@/db";
 import * as auditService from "@/modules/audit/audit.service";
+import * as eventPublisher from "@/modules/events/event.publisher";
 import {
   ConflictError,
   ForbiddenError,
@@ -66,6 +67,12 @@ function createMockTxDb() {
 }
 
 describe("Knowledge approval, versioning & concurrency", () => {
+  beforeEach(() => {
+    vi.spyOn(eventPublisher, "publishDomainEvent").mockResolvedValue(
+      {} as never
+    );
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });

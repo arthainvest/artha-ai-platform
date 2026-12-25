@@ -2,9 +2,11 @@ import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { getTestDatabaseUrl } from "@/config/env";
 import { createDbClient } from "@/db";
-import { contacts, knowledgeChunks, knowledgeDocuments, leads, organizations, users } from "@/db/schema";
+import { contacts, domainEvents, knowledgeChunks, knowledgeDocuments, leads, organizations, users } from "@/db/schema";
 import { seedDatabase } from "@/db/seed";
 import { ForbiddenError } from "@/modules/authorization/authorization.errors";
+import { publishDomainEvent } from "@/modules/events/event.publisher";
+import { claimDueDomainEvents, markDomainEventProcessed } from "@/modules/events/event.repository";
 import { syncVerifiedIdentity } from "@/modules/identity/identity.service";
 import { searchLexicalChunks } from "@/modules/knowledge/retrieval/lexical-search";
 import { searchVectorChunks } from "@/modules/knowledge/retrieval/vector-search";
@@ -197,6 +199,70 @@ describe.skipIf(!hasTestDatabase)(
       } finally {
         await db.delete(organizations).where(eq(organizations.id, orgId));
         await db.delete(organizations).where(eq(organizations.id, otherOrgId));
+        await close();
+      }
+    });
+
+    it("enforces transactional outbox commit/rollback and SKIP LOCKED event claiming", async () => {
+      const { db, close } = createDbClient(getTestDatabaseUrl());
+      const orgId = "00000000-0000-4000-9200-000000000001";
+
+      try {
+        await db
+          .insert(organizations)
+          .values({
+            id: orgId,
+            name: "Outbox Org",
+            slug: `outbox-org-${Date.now()}`,
+          })
+          .onConflictDoNothing();
+
+        // Rolled-back transaction must not leave committed domain events
+        await expect(
+          db.transaction(async (tx) => {
+            await publishDomainEvent(tx, {
+              organizationId: orgId,
+              eventType: "lead.created",
+              aggregateType: "lead",
+              aggregateId: "00000000-0000-4000-9200-000000000099",
+            });
+            throw new Error("Simulated rollback");
+          })
+        ).rejects.toThrow(/Simulated rollback/);
+
+        const afterRollback = await db
+          .select()
+          .from(domainEvents)
+          .where(eq(domainEvents.organizationId, orgId));
+        expect(afterRollback).toHaveLength(0);
+
+        // Committed outbox event can be claimed once with lease fencing
+        await db.transaction(async (tx) => {
+          await publishDomainEvent(tx, {
+            organizationId: orgId,
+            eventType: "lead.created",
+            aggregateType: "lead",
+            aggregateId: "00000000-0000-4000-9200-000000000088",
+          });
+        });
+
+        const claimed = await claimDueDomainEvents(db, {
+          batchSize: 5,
+          leaseDurationMs: 60000,
+          leaseToken: "lease-test-1",
+        });
+        expect(claimed.some((e) => e.organizationId === orgId)).toBe(true);
+        const evt = claimed.find((e) => e.organizationId === orgId)!;
+
+        // Stale lease token cannot mark processed
+        expect(await markDomainEventProcessed(db, evt.id, "wrong-lease")).toBe(
+          false
+        );
+        expect(await markDomainEventProcessed(db, evt.id, "lease-test-1")).toBe(
+          true
+        );
+      } finally {
+        await db.delete(organizations).where(eq(organizations.id, orgId));
         await close();
       }
     });
