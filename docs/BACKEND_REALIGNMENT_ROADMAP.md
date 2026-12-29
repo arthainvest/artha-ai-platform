@@ -1,0 +1,40 @@
+# Backend Realignment Roadmap: R0–R10
+
+- **R0 (Complete):** Requirements, architecture audit, module disposition, stack decision, and R1–R10 plan.
+- **R1 — Professional Identity, Brand Passport, Onboarding & MFD Vertical Foundation:**
+  - *Reused:* `organizations`, `users`, `authorization`, `audit`.
+  - *New:* `professionals`, `brand_passports`, `brand_passport_versions`, `vertical.registry.ts` (MFD).
+  - *Security:* Org-scoped ownership, draft vs approved snapshot isolation. *Complexity:* Medium.
+- **R2 — Credential Vault, Disclosures, Approved Facts & Brand Assets:**
+  - *Reused:* `knowledge/storage` (private S3 boundary), `audit`.
+  - *New:* `credentials`, `credential_evidence`, `disclosures`, `disclosure_versions`, `approved_brand_facts`, `brand_assets`, `testimonials`.
+  - *Security:* Private evidence storage; verified vs self-reported distinction. *Complexity:* High.
+- **R3 — Digital Trust Page, Public Profile, QR & Optional Widget:**
+  - *Reused:* `widget`, `organizations`.
+  - *New:* `trust_pages`, `trust_page_versions`, public slug & QR endpoints.
+  - *Security:* Strict public field allowlist, cache invalidation, no private data leakage. *Complexity:* Medium.
+- **R4 — AI Brand Twin, Content Studio & Templates:**
+  - *Reused:* `ai` runtime, `ai_execution_runs`, `knowledge` RAG.
+  - *New:* `BrandContextBuilder`, `content_templates`, `contents`, `content_versions`.
+  - *Security:* Grounded only in approved Brand Passport/facts/credentials; provenance persisted. *Complexity:* High.
+- **R5 — Compliance Preflight, Versioning & Human Approval:**
+  - *Reused:* `audit`, `notifications`, `events`.
+  - *New:* `compliance_reviews`, `compliance_findings`, `content_approvals`, deterministic + AI preflight engine.
+  - *Security:* Non-overridable `RED` blocks; version-bound approvals; invalidation on edit/revocation. *Complexity:* High.
+- **R6 — Public Lead Capture, Appointment Booking & Engagement:**
+  - *Reused:* `contacts`, `leads`, `consent_records`, `tasks`, `notifications`.
+  - *New:* `availability_schedules`, `appointments`, public enquiry + WhatsApp CTA click endpoints.
+  - *Security:* Double-booking prevention (`FOR UPDATE`/exclusion), booking token security, consent capture. *Complexity:* High.
+- **R7 — Campaign Attribution, Growth Analytics & Monthly Reports:**
+  - *Reused:* `events`, `automations`, `notifications`.
+  - *New:* `campaigns`, `attribution_records`, metric aggregation queries, monthly report generator.
+  - *Security:* Org-scoped analytics, no fabricated estimates. *Complexity:* Medium.
+- **R8 — Platform Administration & Product Automation Templates:**
+  - *Reused:* `automations`, `tasks`, `notifications`, `audit`.
+  - *New:* `platform_roles`, cross-tenant review queues with mandatory audit logging, MFD onboarding/report templates.
+  - *Security:* Strict platform-admin vs org-admin boundary. *Complexity:* Medium.
+- **R9 — Security, PostgreSQL RLS, Reliability & Technical Debt:**
+  - *Deliverables:* Non-bypass DB role + `SET LOCAL` RLS, S3 SigV4 adapter, maintained PDF parser, full rate-limit wiring, offline font fix, `tests/db-integration.test.ts` execution. *Complexity:* High.
+- **R10 — Backend Acceptance, Consolidated Contracts & External Integration Prep:**
+  - *Deliverables:* Full 30-step V1 acceptance suite, live DB/provider smoke tests, `pnpm audit`, final API contract freeze. *Complexity:* Medium.
+

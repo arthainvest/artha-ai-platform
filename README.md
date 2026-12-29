@@ -1,10 +1,10 @@
 # Artha AI Platform
 
-Production-oriented conversational AI and customer automation platform for **Artha Invest**.
+Multi-tenant digital branding, trust, content, and business growth platform for financial professionals and firms (parent company: **ArthaInvest Capital**; internal working name: **Artha AI**).
 
 ## Overview
 
-Artha AI is built as a **backend-first modular monolith** using Next.js App Router, TypeScript (strict mode), PostgreSQL (with Neon compatibility), and Drizzle ORM. It provides a unified codebase for backend APIs, automation workflows, AI agent orchestration, and future internal/customer dashboards.
+Artha AI is built as a **backend-first modular monolith** using Next.js App Router, TypeScript (strict mode), PostgreSQL, and Drizzle ORM. Following the **Phase R0 Realignment**, the central product entity is the **Brand Passport** (with **Mutual Fund Distributors (MFDs)** as the V1 target vertical), supported by the existing B0–B9 CRM, AI, RAG, automation, notification, and security infrastructure.
 
 ## Project Objectives
 
@@ -135,6 +135,11 @@ See:
 - [docs/PRODUCTION_DEPLOYMENT.md](docs/PRODUCTION_DEPLOYMENT.md) — Deployment architecture & worker operations.
 - [docs/EXTERNAL_SERVICE_SETUP.md](docs/EXTERNAL_SERVICE_SETUP.md) — External service setup guide.
 - [docs/API_REFERENCE.md](docs/API_REFERENCE.md) — Consolidated backend API reference.
+- [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md) — Phase R0 realigned product vision & Brand Passport center.
+- [docs/PRODUCT_REQUIREMENTS_MATRIX.md](docs/PRODUCT_REQUIREMENTS_MATRIX.md) — Client requirements traceability matrix.
+- [docs/BACKEND_REALIGNMENT_ROADMAP.md](docs/BACKEND_REALIGNMENT_ROADMAP.md) — Phase R0–R10 implementation roadmap.
+- [docs/TECHNOLOGY_STACK_DECISION.md](docs/TECHNOLOGY_STACK_DECISION.md) — Stack reconciliation & PostgreSQL RLS design.
+- [docs/CLIENT_DECISIONS_REQUIRED.md](docs/CLIENT_DECISIONS_REQUIRED.md) — Open client confirmation items.
 
 ## Development Roadmap
 
@@ -148,3 +153,5 @@ See:
 - **Phase B7 (Complete — Local):** Event-Driven Automation Engine, Transactional Outbox (`domain_events`), Condition Evaluator, Whitelisted Action Registry, Follow-up Task Foundation, Notification Request Boundary, PostgreSQL Worker (`FOR UPDATE SKIP LOCKED` + Leases), Loop Prevention, Dry-Run Simulation, and REST API routes.
 - **Phase B8 (Complete — Local):** Follow-up Task Management & Lifecycle, Durable Task Reminders, Recipient-Isolated Internal Notifications & Preferences, Consent Management & Communication Policy, Durable Notification Delivery (`notification_deliveries`), Disabled/Resend/Mock Email Providers, Deferred WhatsApp Foundation, B7 `enqueue_internal_notification` Integration, and REST API routes.
 - **Phase B9 (Complete — Local):** Security Review, Clerk Webhook Deduplication, PostgreSQL Durable Rate Limiting, Bounded JSON Parsing, Viewer Self-Notification RBAC Fix, Public Website Chat Widget Backend (`widget_configs`, `widget_sessions`), Organization/Member/AI Agent Admin APIs, AI Execution Lease Reservation (`ai_execution_runs`), S3-Compatible Storage Boundary, Structured Logging, Read-Only Audit Log API, Readiness Probe (`/api/health/ready`), Security Headers, `config:check`, CI Workflow, Docker Containerization, and Operational Runbooks.
+- **Phase R0 (Complete):** Product Architecture, Requirements Audit, Brand Passport & Vertical Design, Stack Reconciliation, RLS Strategy, and R1–R10 Roadmap.
+- **Phase R1–R10 (Planned):** Brand Passport, Credential Vault, Digital Trust Page, AI Brand Twin, Compliance Preflight, Public Lead/Appointments, Attribution & Analytics, Platform Admin, RLS Hardening, and V1 Acceptance.

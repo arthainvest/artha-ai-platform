@@ -49,3 +49,12 @@
 - Implemented public widget session & messaging backend (`/api/widget/[publicId]/{sessions,messages}` + admin `/api/organizations/[organizationId]/widget`).
 - Added organization settings (`PATCH .../organizations/[organizationId]`), membership management (`.../members/**` with last-owner protection), AI agent management (`.../ai/agents/**`), and read-only audit log API (`GET .../audit-logs`).
 - Added `ai_execution_runs` concurrency lease reservation, `S3CompatibleDocumentStorage` boundary, `next.config.ts` security headers, `src/lib/logger.ts`, `GET /api/health/ready`, `pnpm config:check`, `.github/workflows/ci.yml`, `Dockerfile`, `compose.test.yml`, and 14 B9 documentation files.
+
+## Backend Realignment Phase R0: Product Architecture, Requirements Audit & Roadmap
+**Status:** Complete (Architecture & requirements realignment only; no speculative migrations or R1–R10 implementation started)
+
+### Completed in Phase R0
+
+- Audited all 20 existing `src/modules/` directories, 30 database tables (`0000`–`0006`), and 63 API routes against the client's Brand Passport & MFD-first product requirements.
+- Created 16 realignment architecture documents (`docs/PRODUCT_VISION.md`, `docs/PRODUCT_SCOPE.md`, `docs/PRODUCT_REQUIREMENTS_MATRIX.md`, `docs/MODULE_DISPOSITION.md`, `docs/TARGET_DOMAIN_MODEL.md`, `docs/BRAND_PASSPORT_ARCHITECTURE.md`, `docs/VERTICAL_ARCHITECTURE.md`, `docs/AI_BRAND_TWIN_ARCHITECTURE.md`, `docs/COMPLIANCE_PREFLIGHT_ARCHITECTURE.md`, `docs/GROWTH_ATTRIBUTION_ARCHITECTURE.md`, `docs/TECHNOLOGY_STACK_DECISION.md`, `docs/TARGET_API_CONTRACT.md`, `docs/REALIGNMENT_TECHNICAL_DEBT.md`, `docs/BACKEND_REALIGNMENT_ROADMAP.md`, `docs/V1_ACCEPTANCE_CRITERIA.md`, `docs/CLIENT_DECISIONS_REQUIRED.md`).
+- Updated `README.md` and `IMPLEMENTATION_STATUS.md` while preserving all B0–B9 historical records.
