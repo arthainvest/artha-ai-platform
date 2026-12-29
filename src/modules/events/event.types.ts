@@ -32,6 +32,15 @@ export const IMPLEMENTED_EVENT_TYPES = [
   "notification.delivery_failed",
   "consent.granted",
   "consent.withdrawn",
+  "professional.created",
+  "professional.updated",
+  "professional.suspended",
+  "professional.archived",
+  "brand_passport.created",
+  "brand_passport.updated",
+  "brand_passport.submitted",
+  "brand_passport.approved",
+  "brand_passport.rejected",
 ] as const;
 
 export const RESERVED_B8_EVENT_TYPES = [] as const;
@@ -69,6 +78,15 @@ export const AUTOMATION_TRIGGER_ELIGIBLE_EVENTS = [
   "follow_up_task.rescheduled",
   "follow_up_task.completed",
   "follow_up_task.cancelled",
+  "professional.created",
+  "professional.updated",
+  "professional.suspended",
+  "professional.archived",
+  "brand_passport.created",
+  "brand_passport.updated",
+  "brand_passport.submitted",
+  "brand_passport.approved",
+  "brand_passport.rejected",
 ] as const;
 
 export type ImplementedEventType = (typeof IMPLEMENTED_EVENT_TYPES)[number];

@@ -140,6 +140,10 @@ See:
 - [docs/BACKEND_REALIGNMENT_ROADMAP.md](docs/BACKEND_REALIGNMENT_ROADMAP.md) — Phase R0–R10 implementation roadmap.
 - [docs/TECHNOLOGY_STACK_DECISION.md](docs/TECHNOLOGY_STACK_DECISION.md) — Stack reconciliation & PostgreSQL RLS design.
 - [docs/CLIENT_DECISIONS_REQUIRED.md](docs/CLIENT_DECISIONS_REQUIRED.md) — Open client confirmation items.
+- [docs/PROFESSIONAL_IDENTITY.md](docs/PROFESSIONAL_IDENTITY.md) — Professional identity & lifecycle.
+- [docs/BRAND_PASSPORT.md](docs/BRAND_PASSPORT.md) — Brand Passport versioning & approved context.
+- [docs/BRAND_PASSPORT_API.md](docs/BRAND_PASSPORT_API.md) — R1 Professionals & Brand Passport REST API.
+- [docs/RLS_ARCHITECTURE.md](docs/RLS_ARCHITECTURE.md) — Transaction-local PostgreSQL RLS foundation.
 
 ## Development Roadmap
 
@@ -154,4 +158,5 @@ See:
 - **Phase B8 (Complete — Local):** Follow-up Task Management & Lifecycle, Durable Task Reminders, Recipient-Isolated Internal Notifications & Preferences, Consent Management & Communication Policy, Durable Notification Delivery (`notification_deliveries`), Disabled/Resend/Mock Email Providers, Deferred WhatsApp Foundation, B7 `enqueue_internal_notification` Integration, and REST API routes.
 - **Phase B9 (Complete — Local):** Security Review, Clerk Webhook Deduplication, PostgreSQL Durable Rate Limiting, Bounded JSON Parsing, Viewer Self-Notification RBAC Fix, Public Website Chat Widget Backend (`widget_configs`, `widget_sessions`), Organization/Member/AI Agent Admin APIs, AI Execution Lease Reservation (`ai_execution_runs`), S3-Compatible Storage Boundary, Structured Logging, Read-Only Audit Log API, Readiness Probe (`/api/health/ready`), Security Headers, `config:check`, CI Workflow, Docker Containerization, and Operational Runbooks.
 - **Phase R0 (Complete):** Product Architecture, Requirements Audit, Brand Passport & Vertical Design, Stack Reconciliation, RLS Strategy, and R1–R10 Roadmap.
-- **Phase R1–R10 (Planned):** Brand Passport, Credential Vault, Digital Trust Page, AI Brand Twin, Compliance Preflight, Public Lead/Appointments, Attribution & Analytics, Platform Admin, RLS Hardening, and V1 Acceptance.
+- **Phase R1 (Complete — Local):** Professional Identity, Typed Vertical Registry (MFD enabled), Brand Passport & Versioning, Onboarding, Approved Brand Context, RLS Foundation (`0007_good_misty_knight.sql`), Offline Font Build Fix, and 13 REST API route files.
+- **Phase R2–R10 (Planned):** Credential Vault, Digital Trust Page, AI Brand Twin, Compliance Preflight, Public Lead/Appointments, Attribution & Analytics, Platform Admin, RLS Hardening, and V1 Acceptance.

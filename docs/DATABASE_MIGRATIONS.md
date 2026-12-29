@@ -46,6 +46,8 @@ Migration `drizzle/0005_productive_donald_blake.sql` adds `task_reminders`, `not
 
 Migration `drizzle/0006_perfect_prima.sql` adds `rate_limits`, `processed_webhook_events`, `ai_execution_runs`, `widget_configs`, and `widget_sessions`.
 
+Migration `drizzle/0007_good_misty_knight.sql` adds `professionals`, `brand_passports`, `brand_passport_versions`, and fail-closed PostgreSQL Row Level Security (RLS) policies on those tables.
+
 In `.env.local`:
 
 ```env

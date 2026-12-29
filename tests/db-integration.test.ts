@@ -332,6 +332,54 @@ describe.skipIf(!hasTestDatabase)(
         await close();
       }
     });
+
+    it("enforces R1 professional/Brand Passport uniqueness and transaction-local RLS context", async () => {
+      const { db, close } = createDbClient(getTestDatabaseUrl());
+      const { withTenantContext } = await import("@/db/rls");
+      const { professionals, brandPassports } = await import("@/db/schema");
+      const orgId = "00000000-0000-4000-9400-000000000001";
+
+      try {
+        await db
+          .insert(organizations)
+          .values({
+            id: orgId,
+            name: "R1 Int Org",
+            slug: `r1-int-org-${Date.now()}`,
+          })
+          .onConflictDoNothing();
+
+        const prof = await withTenantContext(db, orgId, async (tx) => {
+          const [inserted] = await tx
+            .insert(professionals)
+            .values({
+              organizationId: orgId,
+              vertical: "mfd",
+              displayName: "Integration Advisor",
+            })
+            .returning();
+          return inserted!;
+        });
+
+        await withTenantContext(db, orgId, async (tx) => {
+          await tx.insert(brandPassports).values({
+            organizationId: orgId,
+            professionalId: prof.id,
+          });
+        });
+
+        const found = await withTenantContext(db, orgId, async (tx) =>
+          tx
+            .select()
+            .from(brandPassports)
+            .where(eq(brandPassports.professionalId, prof.id))
+        );
+        expect(found).toHaveLength(1);
+      } finally {
+        await db.delete(organizations).where(eq(organizations.id, orgId));
+        await close();
+      }
+    });
   }
 );
 

@@ -1,0 +1,16 @@
+# Brand Passport & Professionals API (Phase R1)
+
+- `GET /api/verticals` (`enabledOnly=true` optional; authenticated)
+- `GET / POST /api/organizations/[organizationId]/professionals` (`professionals:read` / `professionals:create`)
+- `GET / PATCH /api/organizations/[organizationId]/professionals/[professionalId]` (`professionals:read` / `professionals:update`)
+- `POST /api/organizations/[organizationId]/professionals/[professionalId]/suspend` (`professionals:archive`)
+- `POST /api/organizations/[organizationId]/professionals/[professionalId]/archive` (`professionals:archive`)
+- `GET /api/organizations/[organizationId]/professionals/[professionalId]/onboarding` (`professionals:read`)
+- `GET / POST /api/organizations/[organizationId]/professionals/[professionalId]/brand-passport` (`brand_passport:read` / `brand_passport:create`)
+- `POST / PATCH /api/organizations/[organizationId]/professionals/[professionalId]/brand-passport/draft` (`brand_passport:create` / `brand_passport:update`)
+- `POST /api/organizations/[organizationId]/professionals/[professionalId]/brand-passport/submit` (`brand_passport:submit`)
+- `POST /api/organizations/[organizationId]/professionals/[professionalId]/brand-passport/approve` (`brand_passport:approve`)
+- `POST /api/organizations/[organizationId]/professionals/[professionalId]/brand-passport/reject` (`brand_passport:review`)
+- `GET /api/organizations/[organizationId]/professionals/[professionalId]/brand-passport/versions` (`brand_passport:read_history`)
+- `GET /api/organizations/[organizationId]/professionals/[professionalId]/brand-passport/versions/[versionId]` (`brand_passport:read_history`)
+

@@ -57,6 +57,17 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "consent:manage",
       "communications:read",
       "communications:manage",
+      "professionals:read",
+      "professionals:create",
+      "professionals:update",
+      "professionals:archive",
+      "brand_passport:read",
+      "brand_passport:create",
+      "brand_passport:update",
+      "brand_passport:submit",
+      "brand_passport:review",
+      "brand_passport:approve",
+      "brand_passport:read_history",
       "audit_logs:read",
     ],
 
@@ -90,6 +101,16 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "consent:read",
       "consent:manage",
       "communications:read",
+      "professionals:read",
+      "professionals:create",
+      "professionals:update",
+      "brand_passport:read",
+      "brand_passport:create",
+      "brand_passport:update",
+      "brand_passport:submit",
+      "brand_passport:review",
+      "brand_passport:approve",
+      "brand_passport:read_history",
     ],
 
     agent: [
@@ -113,6 +134,12 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "notifications:manage_own",
       "consent:read",
       "consent:manage",
+      "professionals:read",
+      "brand_passport:read",
+      "brand_passport:create",
+      "brand_passport:update",
+      "brand_passport:submit",
+      "brand_passport:read_history",
     ],
 
     viewer: [
@@ -126,6 +153,8 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "notifications:read",
       "notifications:manage_own",
       "consent:read",
+      "professionals:read",
+      "brand_passport:read",
     ],
   };
 

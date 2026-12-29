@@ -67,6 +67,16 @@ export const AUDIT_ACTIONS = [
   "notification_preferences_updated",
   "consent_granted",
   "consent_withdrawn",
+  "professional_created",
+  "professional_updated",
+  "professional_suspended",
+  "professional_archived",
+  "brand_passport_created",
+  "brand_passport_draft_created",
+  "brand_passport_draft_updated",
+  "brand_passport_submitted",
+  "brand_passport_approved",
+  "brand_passport_rejected",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -113,7 +123,10 @@ export interface RecordAuditLogInput {
     | "notification"
     | "notification_delivery"
     | "notification_preference"
-    | "consent_record";
+    | "consent_record"
+    | "professional"
+    | "brand_passport"
+    | "brand_passport_version";
   resourceId: string;
   metadata?: Record<string, unknown>;
   ipAddress?: string | null;

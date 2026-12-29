@@ -58,3 +58,13 @@
 - Audited all 20 existing `src/modules/` directories, 30 database tables (`0000`–`0006`), and 63 API routes against the client's Brand Passport & MFD-first product requirements.
 - Created 16 realignment architecture documents (`docs/PRODUCT_VISION.md`, `docs/PRODUCT_SCOPE.md`, `docs/PRODUCT_REQUIREMENTS_MATRIX.md`, `docs/MODULE_DISPOSITION.md`, `docs/TARGET_DOMAIN_MODEL.md`, `docs/BRAND_PASSPORT_ARCHITECTURE.md`, `docs/VERTICAL_ARCHITECTURE.md`, `docs/AI_BRAND_TWIN_ARCHITECTURE.md`, `docs/COMPLIANCE_PREFLIGHT_ARCHITECTURE.md`, `docs/GROWTH_ATTRIBUTION_ARCHITECTURE.md`, `docs/TECHNOLOGY_STACK_DECISION.md`, `docs/TARGET_API_CONTRACT.md`, `docs/REALIGNMENT_TECHNICAL_DEBT.md`, `docs/BACKEND_REALIGNMENT_ROADMAP.md`, `docs/V1_ACCEPTANCE_CRITERIA.md`, `docs/CLIENT_DECISIONS_REQUIRED.md`).
 - Updated `README.md` and `IMPLEMENTATION_STATUS.md` while preserving all B0–B9 historical records.
+
+## Backend Realignment Phase R1: Professional Identity, Brand Passport, Onboarding & Vertical Foundation
+**Status:** Complete (Local; live PostgreSQL, restricted-role RLS, and Clerk verification pending external environment)
+
+### Completed in Phase R1
+
+- Resolved recurring offline Google Fonts build failure in `src/app/layout.tsx` and `src/app/globals.css`.
+- Added `professionals`, `brand_passports`, `brand_passport_versions`, 5 enums, and fail-closed RLS policies (`drizzle/0007_good_misty_knight.sql`) plus `withTenantContext` (`src/db/rls.ts`).
+- Implemented `src/modules/verticals/` (MFD enabled, future verticals disabled), `src/modules/professionals/`, and `src/modules/brand-passport/` (versioning, optimistic concurrency, derived onboarding, public allowlist projection, `getApprovedBrandContext`).
+- Added R1 RBAC permissions, audit actions, domain events, 13 route files (`src/app/api/verticals/route.ts` + `.../professionals/**`), unit/API/DB tests, and 7 R1 docs.

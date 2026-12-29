@@ -234,3 +234,36 @@ export const communicationPurposeEnum = pgEnum("communication_purpose", [
   "internal",
 ]);
 
+export const verticalTypeEnum = pgEnum("vertical_type", [
+  "mfd",
+  "insurance",
+  "wealth",
+  "financial_planning",
+  "ca",
+  "loan_dsa",
+]);
+
+export const professionalStatusEnum = pgEnum("professional_status", [
+  "draft",
+  "active",
+  "suspended",
+  "archived",
+]);
+
+export const onboardingStatusEnum = pgEnum("onboarding_status", [
+  "not_started",
+  "in_progress",
+  "ready_for_review",
+  "completed",
+]);
+
+export const brandPassportLifecycleEnum = pgEnum(
+  "brand_passport_lifecycle",
+  ["draft", "active", "archived"]
+);
+
+export const brandPassportVersionStatusEnum = pgEnum(
+  "brand_passport_version_status",
+  ["draft", "submitted", "approved", "rejected", "superseded"]
+);
+

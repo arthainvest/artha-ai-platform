@@ -8,6 +8,6 @@
 | TD-04 | Medium | Custom PDF Parser | `PdfDocumentParser` linearizes complex tables and lacks OCR/CMap/CID support. | Replace with maintained server-compatible PDF parser + resource bounds. | R9 |
 | TD-05 | Medium | Rate-Limit Route Coverage | `enforceRateLimit` is implemented in `rate-limit.ts` and wired to widget routes, but not yet wired across all authenticated AI/upload/mutation routes. | Wire `enforceRateLimit` into `authorizeOrganizationRequest` / high-cost routes. | R9 |
 | TD-06 | Medium | Dependency Audit (`pnpm audit`) | Offline WSL blocks `registry.npmjs.org` audit. | Execute in CI / online environment. | R9/R10 |
-| TD-07 | Medium | Offline Google Fonts Build | `src/app/layout.tsx` fetches `Geist` from `fonts.googleapis.com`, failing `next build` in offline environments. | Switch to `next/font/local` or system font fallback. | R9 |
+| TD-07 | Medium | Offline Google Fonts Build | `src/app/layout.tsx` previously fetched `Geist` from `fonts.googleapis.com`. | **Fixed in R1:** Replaced with system font CSS variables in `src/app/globals.css`. | Resolved (R1) |
 | TD-08 | Low | Financial Products Table | `financial_products` & `product_categories` unused in Brand Passport V1. | Deactivate in V1 UI; retain schema until deprecation confirmed. | R10 |
 

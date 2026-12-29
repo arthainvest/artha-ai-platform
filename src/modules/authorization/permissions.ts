@@ -57,6 +57,19 @@ export const PERMISSIONS = [
   "communications:read",
   "communications:manage",
 
+  // Professionals & Brand Passport (R1)
+  "professionals:read",
+  "professionals:create",
+  "professionals:update",
+  "professionals:archive",
+  "brand_passport:read",
+  "brand_passport:create",
+  "brand_passport:update",
+  "brand_passport:submit",
+  "brand_passport:review",
+  "brand_passport:approve",
+  "brand_passport:read_history",
+
   // Audit
   "audit_logs:read",
 ] as const;
