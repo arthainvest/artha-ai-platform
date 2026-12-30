@@ -348,3 +348,56 @@ export const brandAssetStatusEnum = pgEnum("brand_asset_status", [
   "archived",
 ]);
 
+export const trustPageStatusEnum = pgEnum("trust_page_status", [
+  "draft",
+  "published",
+  "unpublished",
+  "suspended",
+  "archived",
+]);
+
+export const contentTypeEnum = pgEnum("content_type", [
+  "linkedin_post",
+  "instagram_caption",
+  "facebook_post",
+  "whatsapp_educational_draft",
+  "email_newsletter_draft",
+  "educational_article",
+  "investor_awareness_post",
+  "professional_introduction",
+  "faq_draft",
+  "website_section_copy",
+  "reel_script",
+  "festival_greeting",
+  "educational_carousel",
+]);
+
+export const contentProjectStatusEnum = pgEnum("content_project_status", [
+  "draft",
+  "generating",
+  "generation_failed",
+  "ready_for_compliance_review",
+  "archived",
+]);
+
+export const contentSourceTypeEnum = pgEnum("content_source_type", [
+  "ai_generated",
+  "manually_created",
+  "manually_edited",
+  "regenerated",
+  "template_based",
+]);
+
+export const contentGenerationStatusEnum = pgEnum(
+  "content_generation_status",
+  [
+    "queued",
+    "processing",
+    "succeeded",
+    "failed",
+    "blocked",
+    "cancelled",
+    "execution_unknown",
+  ]
+);
+

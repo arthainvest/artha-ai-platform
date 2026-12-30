@@ -193,6 +193,43 @@ const serverEnvSchema = z.object({
   OBJECT_STORAGE_BUCKET: z.string().min(1).optional(),
   OBJECT_STORAGE_ACCESS_KEY_ID: z.string().min(1).optional(),
   OBJECT_STORAGE_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  PUBLIC_APP_BASE_URL: z.string().url().default("http://localhost:3000"),
+  PUBLIC_TRUST_PAGES_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  PUBLIC_WIDGET_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  CONTENT_GENERATION_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  CONTENT_MAX_INPUT_TOKENS: z.coerce
+    .number()
+    .int()
+    .min(500)
+    .max(16000)
+    .default(4000),
+  CONTENT_MAX_OUTPUT_TOKENS: z.coerce
+    .number()
+    .int()
+    .min(128)
+    .max(4096)
+    .default(1500),
+  CONTENT_MAX_CONCURRENT_RUNS_PER_ORG: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .default(3),
+  CONTENT_GENERATION_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .min(1000)
+    .max(120000)
+    .default(25000),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -295,6 +332,19 @@ export function getEnv(): ServerEnv {
       process.env.OBJECT_STORAGE_ACCESS_KEY_ID || undefined,
     OBJECT_STORAGE_SECRET_ACCESS_KEY:
       process.env.OBJECT_STORAGE_SECRET_ACCESS_KEY || undefined,
+    PUBLIC_APP_BASE_URL: process.env.PUBLIC_APP_BASE_URL || undefined,
+    PUBLIC_TRUST_PAGES_ENABLED:
+      process.env.PUBLIC_TRUST_PAGES_ENABLED || undefined,
+    PUBLIC_WIDGET_ENABLED: process.env.PUBLIC_WIDGET_ENABLED || undefined,
+    CONTENT_GENERATION_ENABLED:
+      process.env.CONTENT_GENERATION_ENABLED || undefined,
+    CONTENT_MAX_INPUT_TOKENS: process.env.CONTENT_MAX_INPUT_TOKENS || undefined,
+    CONTENT_MAX_OUTPUT_TOKENS:
+      process.env.CONTENT_MAX_OUTPUT_TOKENS || undefined,
+    CONTENT_MAX_CONCURRENT_RUNS_PER_ORG:
+      process.env.CONTENT_MAX_CONCURRENT_RUNS_PER_ORG || undefined,
+    CONTENT_GENERATION_TIMEOUT_MS:
+      process.env.CONTENT_GENERATION_TIMEOUT_MS || undefined,
   });
 
   if (!parsed.success) {

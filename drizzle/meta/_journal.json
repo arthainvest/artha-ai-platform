@@ -64,6 +64,20 @@
       "when": 1798569312469,
       "tag": "0008_smart_adam_warlock",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798655688497,
+      "tag": "0009_demonic_purple_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798655941248,
+      "tag": "0010_lonely_butterfly",
+      "breakpoints": true
     }
   ]
 }

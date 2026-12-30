@@ -50,6 +50,10 @@ Migration `drizzle/0007_good_misty_knight.sql` adds `professionals`, `brand_pass
 
 Migration `drizzle/0008_smart_adam_warlock.sql` adds `credentials`, `credential_versions`, `credential_evidence`, `disclosures`, `disclosure_versions`, `approved_brand_facts`, `brand_fact_versions`, `testimonials`, `brand_assets`, and fail-closed RLS policies on all 9 tables.
 
+Migration `drizzle/0009_demonic_purple_man.sql` adds `trust_pages`, `trust_page_versions`, `trust_page_slug_history`, and fail-closed RLS policies on all 3 tables.
+
+Migration `drizzle/0010_lonely_butterfly.sql` adds `content_templates`, `content_projects`, `content_generation_runs`, `content_versions`, and fail-closed RLS policies on all 4 tables.
+
 In `.env.local`:
 
 ```env

@@ -97,6 +97,20 @@ export const AUDIT_ACTIONS = [
   "brand_asset_approved",
   "brand_asset_revoked",
   "brand_asset_archived",
+  "trust_page_created",
+  "trust_page_updated",
+  "trust_page_slug_changed",
+  "trust_page_published",
+  "trust_page_unpublished",
+  "trust_page_archived",
+  "content_created",
+  "content_updated",
+  "content_generated",
+  "content_generation_failed",
+  "content_generation_blocked",
+  "content_regenerated",
+  "content_archived",
+  "content_template_created",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -152,7 +166,12 @@ export interface RecordAuditLogInput {
     | "disclosure"
     | "brand_fact"
     | "testimonial"
-    | "brand_asset";
+    | "brand_asset"
+    | "trust_page"
+    | "trust_page_version"
+    | "content_project"
+    | "content_version"
+    | "content_template";
   resourceId: string;
   metadata?: Record<string, unknown>;
   ipAddress?: string | null;

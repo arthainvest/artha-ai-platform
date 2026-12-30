@@ -78,3 +78,25 @@
 - Implemented magic-byte file signature & dimension validation (`src/lib/file-validation.ts`), AWS SigV4 `S3CompatibleDocumentStorage` (`s3-document-storage.ts`), and `MockDocumentStorage`.
 - Implemented `credentials/`, `disclosures/`, `brand-facts/`, `testimonials/`, `brand-assets/`, and `trust/trusted-context.service.ts` (`getTrustedProfessionalContext`, `toPublicTrustProjection`, `getProfessionalTrustReadiness`).
 - Added R2 RBAC permissions, audit actions, domain events, 13 route files, unit/API/DB tests, and 8 R2 docs.
+
+## Backend Realignment Phase R3: Digital Trust Page, Public Identity & Digital Business Card
+**Status:** Complete (Local; live PostgreSQL, restricted-role RLS, Clerk, and S3 asset streaming verification pending external environment)
+
+### Completed in Phase R3
+
+- Added `trustPageStatusEnum`, `trust_pages`, `trust_page_versions`, `trust_page_slug_history`, and fail-closed RLS policies (`drizzle/0009_demonic_purple_man.sql`).
+- Added `PUBLIC_APP_BASE_URL`, `PUBLIC_TRUST_PAGES_ENABLED`, `PUBLIC_WIDGET_ENABLED` to `.env.example` and `src/config/env.ts`, `trust_pages:*` RBAC permissions, and `trust_page_*` audit actions and domain events.
+- Implemented `src/modules/trust-pages/` (`trust-page.schemas.ts`, `trust-page.service.ts`, `public-profile.service.ts`) with reserved slug blocking, slug redirect history, optimistic `expectedRevision`, immutable snapshot publishing from R1/R2 trusted context, RFC 6350 vCard escaping, and WhatsApp click-to-chat CTA builder.
+- Implemented 8 protected API routes under `src/app/api/organizations/[organizationId]/professionals/[professionalId]/trust-page/**` and 5 public routes under `src/app/api/public/{trust-pages/[slug],identity/[publicId]}/**`.
+- Added unit/API tests (`tests/trust-pages.test.ts`), extended `tests/db-integration.test.ts`, and documented in `docs/DIGITAL_TRUST_PAGE.md` and `docs/PUBLIC_PROFILE_SECURITY.md`.
+
+## Backend Realignment Phase R4: AI Brand Twin & Content Studio
+**Status:** Complete (Local; live PostgreSQL, restricted-role RLS, Anthropic, and OpenAI embeddings verification pending external environment)
+
+### Completed in Phase R4
+
+- Added `contentTypeEnum`, `contentProjectStatusEnum`, `contentSourceTypeEnum`, `contentGenerationStatusEnum`, `content_templates`, `content_projects`, `content_generation_runs`, `content_versions`, and fail-closed RLS policies (`drizzle/0010_lonely_butterfly.sql`).
+- Added `CONTENT_GENERATION_ENABLED`, `CONTENT_MAX_INPUT_TOKENS`, `CONTENT_MAX_OUTPUT_TOKENS`, `CONTENT_MAX_CONCURRENT_RUNS_PER_ORG`, `CONTENT_GENERATION_TIMEOUT_MS` to `.env.example` and `src/config/env.ts`, `brand_twin:*` / `content:*` / `content_templates:*` RBAC permissions, and `content_*` audit actions and domain events.
+- Implemented `src/modules/brand-twin/brand-twin.service.ts` (grounded R1/R2/B6 context assembly, 7-layer safety prompt hierarchy, readiness check), `src/modules/content-templates/template.registry.ts` (6 platform MFD templates + org-scoped template CRUD + variable allowlisting), and `src/modules/content/` (`content.schemas.ts`, `content.safety.ts`, `content.service.ts` with non-transactional AI execution, lease reservation, immutable versioning, and text/markdown/json export).
+- Implemented 8 protected API route handlers under `src/app/api/organizations/[organizationId]/professionals/[professionalId]/{brand-twin,contents,content-templates}/**`.
+- Added unit/API tests (`tests/brand-twin-content.test.ts`, `tests/content-api.test.ts`), extended `tests/db-integration.test.ts`, and documented in `docs/AI_BRAND_TWIN.md` and `docs/CONTENT_STUDIO.md`.

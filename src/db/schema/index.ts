@@ -23,3 +23,5 @@ export * from "./audit";
 export * from "./security";
 export * from "./brand-passport";
 export * from "./trust";
+export * from "./trust-pages";
+export * from "./content";

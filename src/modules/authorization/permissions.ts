@@ -91,6 +91,30 @@ export const PERMISSIONS = [
   "testimonials:manage",
   "testimonials:review",
 
+  // Digital Trust Pages (R3)
+  "trust_pages:read",
+  "trust_pages:create",
+  "trust_pages:update",
+  "trust_pages:preview",
+  "trust_pages:publish",
+  "trust_pages:unpublish",
+  "trust_pages:archive",
+  "trust_pages:read_history",
+
+  // AI Brand Twin & Content Studio (R4)
+  "brand_twin:read",
+  "brand_twin:configure",
+  "content:read",
+  "content:create",
+  "content:update",
+  "content:generate",
+  "content:regenerate",
+  "content:archive",
+  "content:read_history",
+  "content:export",
+  "content_templates:read",
+  "content_templates:manage",
+
   // Audit
   "audit_logs:read",
 ] as const;

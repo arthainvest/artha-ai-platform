@@ -429,6 +429,67 @@ describe.skipIf(!hasTestDatabase)(
         await close();
       }
     });
+
+    it("enforces R3 trust_pages and R4 content_projects RLS isolation", async () => {
+      const { db, close } = createDbClient(getTestDatabaseUrl());
+      const orgId = "00000000-0000-4000-9500-000000000001";
+      const otherOrgId = "00000000-0000-4000-9500-000000000002";
+      const { contentProjects, professionals, trustPages } = await import(
+        "@/db/schema"
+      );
+      const { withTenantContext } = await import("@/db/rls");
+
+      try {
+        await db
+          .insert(organizations)
+          .values([
+            { id: orgId, name: "R3/R4 Org 1", slug: `r34-1-${Date.now()}` },
+            { id: otherOrgId, name: "R3/R4 Org 2", slug: `r34-2-${Date.now()}` },
+          ])
+          .onConflictDoNothing();
+
+        const prof = await withTenantContext(db, orgId, async (tx) => {
+          const [p] = await tx
+            .insert(professionals)
+            .values({
+              organizationId: orgId,
+              vertical: "mfd",
+              displayName: "R3/R4 Advisor",
+            })
+            .returning();
+          return p!;
+        });
+
+        await withTenantContext(db, orgId, async (tx) => {
+          await tx.insert(trustPages).values({
+            organizationId: orgId,
+            professionalId: prof.id,
+            slug: `r34-slug-${Date.now()}`,
+            publicId: `id_r34_${Date.now()}`,
+            status: "draft",
+          });
+          await tx.insert(contentProjects).values({
+            organizationId: orgId,
+            professionalId: prof.id,
+            title: "R4 SIP Guide",
+            contentType: "linkedin_post",
+          });
+        });
+
+        const crossPages = await withTenantContext(db, otherOrgId, (tx) =>
+          tx.select().from(trustPages)
+        );
+        const crossContents = await withTenantContext(db, otherOrgId, (tx) =>
+          tx.select().from(contentProjects)
+        );
+        expect(crossPages.filter((p) => p.organizationId === orgId)).toHaveLength(0);
+        expect(crossContents.filter((c) => c.organizationId === orgId)).toHaveLength(0);
+      } finally {
+        await db.delete(organizations).where(eq(organizations.id, orgId));
+        await db.delete(organizations).where(eq(organizations.id, otherOrgId));
+        await close();
+      }
+    });
   }
 );
 
