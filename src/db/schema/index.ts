@@ -22,3 +22,4 @@ export * from "./consent";
 export * from "./audit";
 export * from "./security";
 export * from "./brand-passport";
+export * from "./trust";

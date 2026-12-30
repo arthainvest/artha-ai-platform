@@ -267,3 +267,84 @@ export const brandPassportVersionStatusEnum = pgEnum(
   ["draft", "submitted", "approved", "rejected", "superseded"]
 );
 
+export const credentialTypeEnum = pgEnum("credential_type", [
+  "amfi_arn",
+  "euin",
+  "nism_va",
+  "registration",
+  "certification",
+  "other",
+]);
+
+export const credentialLifecycleEnum = pgEnum("credential_lifecycle", [
+  "draft",
+  "submitted",
+  "under_review",
+  "active",
+  "rejected",
+  "expired",
+  "revoked",
+  "archived",
+]);
+
+export const credentialVerificationEnum = pgEnum("credential_verification", [
+  "self_reported",
+  "submitted",
+  "under_review",
+  "internally_approved",
+  "independently_verified",
+  "rejected",
+  "expired",
+  "revoked",
+]);
+
+export const disclosureCategoryEnum = pgEnum("disclosure_category", [
+  "general_business",
+  "educational_content",
+  "professional_registration",
+  "product_related",
+  "channel_specific",
+  "vertical_specific",
+]);
+
+export const trustItemVersionStatusEnum = pgEnum("trust_item_version_status", [
+  "draft",
+  "submitted",
+  "approved",
+  "rejected",
+  "superseded",
+  "withdrawn",
+]);
+
+export const brandFactTypeEnum = pgEnum("brand_fact_type", [
+  "years_of_experience",
+  "business_established",
+  "specialization",
+  "service_area",
+  "service",
+  "language",
+  "education",
+  "award",
+  "achievement",
+  "positioning_statement",
+  "approved_cta",
+  "clients_served",
+  "aum_claim",
+]);
+
+export const brandAssetTypeEnum = pgEnum("brand_asset_type", [
+  "business_logo",
+  "profile_photo",
+  "brand_illustration",
+  "banner_image",
+  "brand_guideline_pdf",
+  "content_reference",
+]);
+
+export const brandAssetStatusEnum = pgEnum("brand_asset_status", [
+  "uploaded",
+  "approved",
+  "revoked",
+  "archived",
+]);
+

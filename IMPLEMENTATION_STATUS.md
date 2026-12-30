@@ -68,3 +68,13 @@
 - Added `professionals`, `brand_passports`, `brand_passport_versions`, 5 enums, and fail-closed RLS policies (`drizzle/0007_good_misty_knight.sql`) plus `withTenantContext` (`src/db/rls.ts`).
 - Implemented `src/modules/verticals/` (MFD enabled, future verticals disabled), `src/modules/professionals/`, and `src/modules/brand-passport/` (versioning, optimistic concurrency, derived onboarding, public allowlist projection, `getApprovedBrandContext`).
 - Added R1 RBAC permissions, audit actions, domain events, 13 route files (`src/app/api/verticals/route.ts` + `.../professionals/**`), unit/API/DB tests, and 7 R1 docs.
+
+## Backend Realignment Phase R2: Credential Vault, Disclosures, Facts, Assets & Trusted Context
+**Status:** Complete (Local; live PostgreSQL, restricted-role RLS, S3 bucket, and independent credential verification pending external environment)
+
+### Completed in Phase R2
+
+- Added 9 trust tables (`credentials`, `credential_versions`, `credential_evidence`, `disclosures`, `disclosure_versions`, `approved_brand_facts`, `brand_fact_versions`, `testimonials`, `brand_assets`), 8 enums, and fail-closed RLS policies (`drizzle/0008_smart_adam_warlock.sql`).
+- Implemented magic-byte file signature & dimension validation (`src/lib/file-validation.ts`), AWS SigV4 `S3CompatibleDocumentStorage` (`s3-document-storage.ts`), and `MockDocumentStorage`.
+- Implemented `credentials/`, `disclosures/`, `brand-facts/`, `testimonials/`, `brand-assets/`, and `trust/trusted-context.service.ts` (`getTrustedProfessionalContext`, `toPublicTrustProjection`, `getProfessionalTrustReadiness`).
+- Added R2 RBAC permissions, audit actions, domain events, 13 route files, unit/API/DB tests, and 8 R2 docs.

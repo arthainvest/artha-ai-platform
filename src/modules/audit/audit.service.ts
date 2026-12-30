@@ -77,6 +77,26 @@ export const AUDIT_ACTIONS = [
   "brand_passport_submitted",
   "brand_passport_approved",
   "brand_passport_rejected",
+  "credential_created",
+  "credential_submitted",
+  "credential_evidence_uploaded",
+  "credential_approved",
+  "credential_rejected",
+  "credential_revoked",
+  "credential_archived",
+  "disclosure_approved",
+  "disclosure_rejected",
+  "disclosure_withdrawn",
+  "brand_fact_approved",
+  "brand_fact_rejected",
+  "brand_fact_withdrawn",
+  "testimonial_approved",
+  "testimonial_rejected",
+  "testimonial_withdrawn",
+  "brand_asset_uploaded",
+  "brand_asset_approved",
+  "brand_asset_revoked",
+  "brand_asset_archived",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -126,7 +146,13 @@ export interface RecordAuditLogInput {
     | "consent_record"
     | "professional"
     | "brand_passport"
-    | "brand_passport_version";
+    | "brand_passport_version"
+    | "credential"
+    | "credential_evidence"
+    | "disclosure"
+    | "brand_fact"
+    | "testimonial"
+    | "brand_asset";
   resourceId: string;
   metadata?: Record<string, unknown>;
   ipAddress?: string | null;

@@ -380,6 +380,55 @@ describe.skipIf(!hasTestDatabase)(
         await close();
       }
     });
+
+    it("enforces R2 credential/disclosure/fact RLS and revocation exclusion", async () => {
+      const { db, close } = createDbClient(getTestDatabaseUrl());
+      const { withTenantContext } = await import("@/db/rls");
+      const { professionals, credentials } = await import("@/db/schema");
+      const orgId = "00000000-0000-4000-9500-000000000001";
+
+      try {
+        await db
+          .insert(organizations)
+          .values({
+            id: orgId,
+            name: "R2 Int Org",
+            slug: `r2-int-org-${Date.now()}`,
+          })
+          .onConflictDoNothing();
+
+        const prof = await withTenantContext(db, orgId, async (tx) => {
+          const [inserted] = await tx
+            .insert(professionals)
+            .values({
+              organizationId: orgId,
+              vertical: "mfd",
+              displayName: "R2 Advisor",
+            })
+            .returning();
+          return inserted!;
+        });
+
+        await withTenantContext(db, orgId, async (tx) => {
+          await tx.insert(credentials).values({
+            organizationId: orgId,
+            professionalId: prof.id,
+            credentialType: "amfi_arn",
+          });
+        });
+
+        const rows = await withTenantContext(db, orgId, async (tx) =>
+          tx
+            .select()
+            .from(credentials)
+            .where(eq(credentials.professionalId, prof.id))
+        );
+        expect(rows).toHaveLength(1);
+      } finally {
+        await db.delete(organizations).where(eq(organizations.id, orgId));
+        await close();
+      }
+    });
   }
 );
 

@@ -70,6 +70,27 @@ export const PERMISSIONS = [
   "brand_passport:approve",
   "brand_passport:read_history",
 
+  // Credential Vault, Disclosures, Brand Facts, Assets & Testimonials (R2)
+  "credentials:read",
+  "credentials:create",
+  "credentials:update",
+  "credentials:submit",
+  "credentials:review",
+  "credentials:revoke",
+  "credentials:read_evidence",
+  "disclosures:read",
+  "disclosures:manage",
+  "disclosures:review",
+  "brand_facts:read",
+  "brand_facts:manage",
+  "brand_facts:review",
+  "brand_assets:read",
+  "brand_assets:manage",
+  "brand_assets:review",
+  "testimonials:read",
+  "testimonials:manage",
+  "testimonials:review",
+
   // Audit
   "audit_logs:read",
 ] as const;

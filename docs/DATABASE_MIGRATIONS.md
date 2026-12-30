@@ -48,6 +48,8 @@ Migration `drizzle/0006_perfect_prima.sql` adds `rate_limits`, `processed_webhoo
 
 Migration `drizzle/0007_good_misty_knight.sql` adds `professionals`, `brand_passports`, `brand_passport_versions`, and fail-closed PostgreSQL Row Level Security (RLS) policies on those tables.
 
+Migration `drizzle/0008_smart_adam_warlock.sql` adds `credentials`, `credential_versions`, `credential_evidence`, `disclosures`, `disclosure_versions`, `approved_brand_facts`, `brand_fact_versions`, `testimonials`, `brand_assets`, and fail-closed RLS policies on all 9 tables.
+
 In `.env.local`:
 
 ```env

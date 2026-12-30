@@ -144,6 +144,9 @@ See:
 - [docs/BRAND_PASSPORT.md](docs/BRAND_PASSPORT.md) — Brand Passport versioning & approved context.
 - [docs/BRAND_PASSPORT_API.md](docs/BRAND_PASSPORT_API.md) — R1 Professionals & Brand Passport REST API.
 - [docs/RLS_ARCHITECTURE.md](docs/RLS_ARCHITECTURE.md) — Transaction-local PostgreSQL RLS foundation.
+- [docs/CREDENTIAL_VAULT.md](docs/CREDENTIAL_VAULT.md) — Credential Vault & non-self-verification rules.
+- [docs/TRUSTED_PROFESSIONAL_CONTEXT.md](docs/TRUSTED_PROFESSIONAL_CONTEXT.md) — Trusted Professional Context & readiness.
+- [docs/CREDENTIAL_AND_BRAND_API.md](docs/CREDENTIAL_AND_BRAND_API.md) — R2 Trust & Brand Asset REST API.
 
 ## Development Roadmap
 
@@ -159,4 +162,5 @@ See:
 - **Phase B9 (Complete — Local):** Security Review, Clerk Webhook Deduplication, PostgreSQL Durable Rate Limiting, Bounded JSON Parsing, Viewer Self-Notification RBAC Fix, Public Website Chat Widget Backend (`widget_configs`, `widget_sessions`), Organization/Member/AI Agent Admin APIs, AI Execution Lease Reservation (`ai_execution_runs`), S3-Compatible Storage Boundary, Structured Logging, Read-Only Audit Log API, Readiness Probe (`/api/health/ready`), Security Headers, `config:check`, CI Workflow, Docker Containerization, and Operational Runbooks.
 - **Phase R0 (Complete):** Product Architecture, Requirements Audit, Brand Passport & Vertical Design, Stack Reconciliation, RLS Strategy, and R1–R10 Roadmap.
 - **Phase R1 (Complete — Local):** Professional Identity, Typed Vertical Registry (MFD enabled), Brand Passport & Versioning, Onboarding, Approved Brand Context, RLS Foundation (`0007_good_misty_knight.sql`), Offline Font Build Fix, and 13 REST API route files.
-- **Phase R2–R10 (Planned):** Credential Vault, Digital Trust Page, AI Brand Twin, Compliance Preflight, Public Lead/Appointments, Attribution & Analytics, Platform Admin, RLS Hardening, and V1 Acceptance.
+- **Phase R2 (Complete — Local):** Credential Vault & Evidence, Disclosures & Resolution, Approved Brand Facts & Claim Controls, Testimonials, Brand Assets & File Signature Validation, S3 SigV4 Adapter, Trusted Professional Context & Public Trust Projection, RLS (`0008_smart_adam_warlock.sql`), and 13 REST API route files.
+- **Phase R3–R10 (Planned):** Digital Trust Page, AI Brand Twin, Compliance Preflight, Public Lead/Appointments, Attribution & Analytics, Platform Admin, RLS Hardening, and V1 Acceptance.
