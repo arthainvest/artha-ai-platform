@@ -40,7 +40,7 @@ describe("R3 Digital Trust Page, Slug, Snapshot, vCard & WhatsApp CTA", () => {
         headline: "SIP Discipline",
         enabledSections: ["hero", "appointment_cta"],
       }).success
-    ).toBe(false);
+    ).toBe(true);
 
     expect(
       websiteDraftConfigSchema.safeParse({

@@ -44,9 +44,11 @@ describe("database schema exports and structure", () => {
       "new",
       "contacted",
       "qualified",
+      "appointment_scheduled",
       "follow_up",
       "converted",
       "lost",
+      "archived",
     ]);
     expect(schema.financialProductTypeEnum.enumValues).toEqual([
       "mutual_funds",

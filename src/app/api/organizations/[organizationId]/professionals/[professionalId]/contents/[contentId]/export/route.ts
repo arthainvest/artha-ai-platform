@@ -34,6 +34,7 @@ export async function GET(
     const result = await exportContentDraft(authCtx, professionalId, contentId, {
       format: url.searchParams.get("format") ?? "markdown",
       versionNumber: url.searchParams.get("versionNumber") ?? undefined,
+      exportMode: url.searchParams.get("exportMode") ?? "internal_draft",
     });
     return NextResponse.json(result, { status: 200 });
   } catch (error) {

@@ -95,6 +95,9 @@ export const listContentProjectsQuerySchema = z.object({
 export const exportContentQuerySchema = z.object({
   format: z.enum(["text", "markdown", "json"]).default("markdown"),
   versionNumber: z.coerce.number().int().min(1).optional(),
+  exportMode: z
+    .enum(["internal_draft", "authorized_publication"])
+    .default("internal_draft"),
 });
 
 export const createContentTemplateSchema = z.object({

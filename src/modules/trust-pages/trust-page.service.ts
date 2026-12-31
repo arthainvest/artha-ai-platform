@@ -16,6 +16,7 @@ import {
   UnprocessableEntityError,
   ValidationError,
 } from "@/modules/authorization/authorization.errors";
+import { assertContentPublicationEligible } from "@/modules/compliance/publication.service";
 import type { AuthorizedRequestContext } from "@/modules/authorization/authorization.service";
 import { publishDomainEvent } from "@/modules/events/event.publisher";
 import { findOrganizationById } from "@/modules/organizations/organization.repository";
@@ -612,6 +613,21 @@ export async function publishTrustPage(
       { db: tx as unknown as Database }
     );
     const config = websiteDraftConfigSchema.parse(page.currentDraftConfig);
+
+    for (const contentVerId of config.approvedContentVersionIds) {
+      const eligibility = await assertContentPublicationEligible(
+        ctx.organization.id,
+        profId,
+        contentVerId,
+        "website",
+        tx as unknown as Database
+      );
+      if (!eligibility.eligible) {
+        throw new UnprocessableEntityError(
+          `Referenced content version ${contentVerId} is not authorized for website publication: ${eligibility.reason ?? "ineligible"}`
+        );
+      }
+    }
 
     let widgetPublicId: string | null = null;
     if (config.enableWidget && page.widgetConfigId) {

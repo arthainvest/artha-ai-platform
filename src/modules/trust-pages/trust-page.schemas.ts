@@ -53,10 +53,7 @@ export const WEBSITE_SECTION_IDS = [
 
 export type WebsiteSectionId = (typeof WEBSITE_SECTION_IDS)[number];
 
-export const DISABLED_UNTIL_R6_SECTIONS = new Set<WebsiteSectionId>([
-  "appointment_cta",
-  "enquiry_cta",
-]);
+export const DISABLED_UNTIL_R6_SECTIONS = new Set<WebsiteSectionId>([]);
 
 export const CTA_TYPES = [
   "call",
@@ -130,6 +127,7 @@ export const websiteDraftConfigSchema = z
     selectedFactIds: z.array(z.string().uuid()).max(20).default([]),
     selectedAssetIds: z.array(z.string().uuid()).max(10).default([]),
     selectedTestimonialIds: z.array(z.string().uuid()).max(10).default([]),
+    approvedContentVersionIds: z.array(z.string().uuid()).max(10).default([]),
     whatsappPrefillText: safeText(2, 200).optional(),
     enableWidget: z.boolean().default(false),
     theme: themeConfigSchema.default({

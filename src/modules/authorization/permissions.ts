@@ -115,6 +115,35 @@ export const PERMISSIONS = [
   "content_templates:read",
   "content_templates:manage",
 
+  // Compliance Preflight, Human Review & Publication (R5)
+  "compliance:read",
+  "compliance:evaluate",
+  "compliance:submit_review",
+  "compliance:review",
+  "compliance:acknowledge_warning",
+  "compliance:approve",
+  "compliance:reject",
+  "compliance:revoke_approval",
+  "compliance:read_history",
+  "compliance_policies:read",
+  "compliance_policies:manage",
+  "content:authorize_publication",
+
+  // Public Enquiries, Appointments & Availability (R6)
+  "enquiries:read",
+  "enquiries:manage",
+  "leads:assign",
+  "leads:archive",
+  "appointments:read",
+  "appointments:create",
+  "appointments:update",
+  "appointments:cancel",
+  "appointments:reschedule",
+  "appointments:complete",
+  "availability:read",
+  "availability:manage",
+  "appointment_types:manage",
+
   // Audit
   "audit_logs:read",
 ] as const;

@@ -140,6 +140,8 @@ describe("conversation creation, assignment, handoff & AI controls", () => {
       id: LEAD_ID,
       organizationId: ORG_ID,
       contactId: OTHER_CONTACT_ID,
+      professionalId: null,
+      enquiryCategory: null,
       title: "Other Contact Lead",
       description: null,
       status: "new",

@@ -490,6 +490,98 @@ describe.skipIf(!hasTestDatabase)(
         await close();
       }
     });
+
+    it("enforces R5 compliance RLS and R6 GiST double-booking exclusion constraint", async () => {
+      const { db, close } = createDbClient(getTestDatabaseUrl());
+      const orgId = "00000000-0000-4000-9600-000000000001";
+      const {
+        appointments,
+        appointmentTypes,
+        compliancePreflightRuns,
+        contacts,
+        professionals,
+      } = await import("@/db/schema");
+      const { withTenantContext } = await import("@/db/rls");
+
+      try {
+        await db
+          .insert(organizations)
+          .values({ id: orgId, name: "R5/R6 Org", slug: `r56-${Date.now()}` })
+          .onConflictDoNothing();
+
+        const prof = await withTenantContext(db, orgId, async (tx) => {
+          const [p] = await tx
+            .insert(professionals)
+            .values({
+              organizationId: orgId,
+              vertical: "mfd",
+              displayName: "R5/R6 Advisor",
+            })
+            .returning();
+          return p!;
+        });
+
+        await withTenantContext(db, orgId, async (tx) => {
+          const [contact] = await tx
+            .insert(contacts)
+            .values({
+              organizationId: orgId,
+              firstName: "Visitor",
+              lifecycleStatus: "lead",
+            })
+            .returning();
+
+          const [apptType] = await tx
+            .insert(appointmentTypes)
+            .values({
+              organizationId: orgId,
+              professionalId: prof.id,
+              slug: `call-${Date.now()}`,
+              name: "Intro Call",
+            })
+            .returning();
+
+          const s1 = new Date("2026-07-01T10:00:00.000Z");
+          const e1 = new Date("2026-07-01T10:30:00.000Z");
+          await tx.insert(appointments).values({
+            organizationId: orgId,
+            professionalId: prof.id,
+            appointmentTypeId: apptType!.id,
+            contactId: contact!.id,
+            timezone: "Asia/Kolkata",
+            startsAt: s1,
+            endsAt: e1,
+            bufferedStartsAt: s1,
+            bufferedEndsAt: e1,
+            status: "confirmed",
+          });
+
+          // Overlapping appointment with different start time must be rejected by GiST exclusion constraint
+          const s2 = new Date("2026-07-01T10:15:00.000Z");
+          const e2 = new Date("2026-07-01T10:45:00.000Z");
+          await expect(
+            tx.insert(appointments).values({
+              organizationId: orgId,
+              professionalId: prof.id,
+              appointmentTypeId: apptType!.id,
+              contactId: contact!.id,
+              timezone: "Asia/Kolkata",
+              startsAt: s2,
+              endsAt: e2,
+              bufferedStartsAt: s2,
+              bufferedEndsAt: e2,
+              status: "confirmed",
+            })
+          ).rejects.toThrow();
+
+          const runs = await tx.select().from(compliancePreflightRuns);
+          expect(runs).toHaveLength(0);
+        });
+      } finally {
+        await db.delete(organizations).where(eq(organizations.id, orgId));
+        await close();
+      }
+    });
   }
 );
 

@@ -230,6 +230,39 @@ const serverEnvSchema = z.object({
     .min(1000)
     .max(120000)
     .default(25000),
+  COMPLIANCE_PREFLIGHT_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  COMPLIANCE_AI_ADVISORY_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  COMPLIANCE_POLICY_PACK_VERSION: z
+    .string()
+    .trim()
+    .min(1)
+    .default("2026.1-conservative-mfd"),
+  PUBLIC_ENQUIRIES_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  PUBLIC_BOOKING_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  APPOINTMENT_TOKEN_EXPIRY_HOURS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(720)
+    .default(168),
+  APPOINTMENT_MAX_HORIZON_DAYS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(180)
+    .default(60),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -345,6 +378,20 @@ export function getEnv(): ServerEnv {
       process.env.CONTENT_MAX_CONCURRENT_RUNS_PER_ORG || undefined,
     CONTENT_GENERATION_TIMEOUT_MS:
       process.env.CONTENT_GENERATION_TIMEOUT_MS || undefined,
+    COMPLIANCE_PREFLIGHT_ENABLED:
+      process.env.COMPLIANCE_PREFLIGHT_ENABLED || undefined,
+    COMPLIANCE_AI_ADVISORY_ENABLED:
+      process.env.COMPLIANCE_AI_ADVISORY_ENABLED || undefined,
+    COMPLIANCE_POLICY_PACK_VERSION:
+      process.env.COMPLIANCE_POLICY_PACK_VERSION || undefined,
+    PUBLIC_ENQUIRIES_ENABLED:
+      process.env.PUBLIC_ENQUIRIES_ENABLED || undefined,
+    PUBLIC_BOOKING_ENABLED:
+      process.env.PUBLIC_BOOKING_ENABLED || undefined,
+    APPOINTMENT_TOKEN_EXPIRY_HOURS:
+      process.env.APPOINTMENT_TOKEN_EXPIRY_HOURS || undefined,
+    APPOINTMENT_MAX_HORIZON_DAYS:
+      process.env.APPOINTMENT_MAX_HORIZON_DAYS || undefined,
   });
 
   if (!parsed.success) {

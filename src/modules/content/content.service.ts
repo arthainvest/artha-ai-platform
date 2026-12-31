@@ -14,10 +14,12 @@ import { getAiProvider } from "@/modules/ai/ai.providers/provider.registry";
 import { recordAuditLog } from "@/modules/audit/audit.service";
 import {
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   UnprocessableEntityError,
   ValidationError,
 } from "@/modules/authorization/authorization.errors";
+import { assertContentPublicationEligible } from "@/modules/compliance/publication.service";
 import type { AuthorizedRequestContext } from "@/modules/authorization/authorization.service";
 import { computeBrandContentHash } from "@/modules/brand-passport/brand-passport.repository";
 import {
@@ -1184,17 +1186,38 @@ export async function exportContentDraft(
       throw new NotFoundError("Requested content version not found");
     }
 
+    if (parsed.data.exportMode === "authorized_publication") {
+      const eligibility = await assertContentPublicationEligible(
+        ctx.organization.id,
+        profId,
+        version.id,
+        project.targetChannel,
+        db
+      );
+      if (!eligibility.eligible) {
+        throw new ForbiddenError(
+          eligibility.reason ??
+            "Content version is not authorized for publication export"
+        );
+      }
+    }
+
     const payload = extractPayloadStrings(version.contentPayload);
     const title = payload.title || project.title;
     const disclosureFooter = payload.disclosuresApplied
       .map((d) => String(d.disclosureText ?? ""))
       .filter(Boolean)
       .join("\n\n");
+    const draftBanner =
+      parsed.data.exportMode === "internal_draft"
+        ? "[INTERNAL DRAFT — NOT AUTHORIZED FOR PUBLICATION]"
+        : null;
 
     let exportedContent: string;
     if (parsed.data.format === "json") {
       exportedContent = JSON.stringify(
         {
+          exportMode: parsed.data.exportMode,
           projectId: project.id,
           versionNumber: version.versionNumber,
           title,
@@ -1210,6 +1233,7 @@ export async function exportContentDraft(
       );
     } else if (parsed.data.format === "text") {
       exportedContent = [
+        draftBanner ?? "",
         title,
         "",
         payload.bodyText,
@@ -1220,6 +1244,7 @@ export async function exportContentDraft(
         .join("\n");
     } else {
       exportedContent = [
+        draftBanner ? `> ${draftBanner}\n` : "",
         `# ${title}`,
         "",
         payload.bodyText,
@@ -1256,6 +1281,7 @@ export async function exportContentDraft(
     });
 
     return {
+      exportMode: parsed.data.exportMode,
       format: parsed.data.format,
       versionNumber: version.versionNumber,
       content: exportedContent,

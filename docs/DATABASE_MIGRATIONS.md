@@ -54,6 +54,10 @@ Migration `drizzle/0009_demonic_purple_man.sql` adds `trust_pages`, `trust_page_
 
 Migration `drizzle/0010_lonely_butterfly.sql` adds `content_templates`, `content_projects`, `content_generation_runs`, `content_versions`, and fail-closed RLS policies on all 4 tables.
 
+Migration `drizzle/0011_serious_reavers.sql` adds `compliance_policy_sets`, `compliance_policy_versions`, `compliance_preflight_runs`, `compliance_findings`, `content_review_requests`, `content_review_decisions`, `content_publication_authorizations`, and fail-closed RLS policies on all 7 tables.
+
+Migration `drizzle/0012_worried_jigsaw.sql` extends `leads` and `lead_status`, adds `enquiry_submissions`, `appointment_types`, `availability_rules`, `availability_exceptions`, `appointments` (with `btree_gist` exclusion constraint `excl_appointments_no_overlap`), `appointment_status_history`, `appointment_reminders`, `appointment_management_tokens`, and fail-closed RLS policies on all 8 tables.
+
 In `.env.local`:
 
 ```env

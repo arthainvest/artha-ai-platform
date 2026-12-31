@@ -38,9 +38,11 @@ export const leadStatusEnum = pgEnum("lead_status", [
   "new",
   "contacted",
   "qualified",
+  "appointment_scheduled",
   "follow_up",
   "converted",
   "lost",
+  "archived",
 ]);
 
 export const priorityEnum = pgEnum("priority_level", [
@@ -401,3 +403,64 @@ export const contentGenerationStatusEnum = pgEnum(
   ]
 );
 
+
+export const complianceClassificationEnum = pgEnum(
+  "compliance_classification",
+  ["green", "amber", "red"]
+);
+
+export const complianceRunStatusEnum = pgEnum("compliance_run_status", [
+  "completed",
+  "failed",
+  "unavailable",
+  "stale",
+]);
+
+export const complianceFindingSeverityEnum = pgEnum(
+  "compliance_finding_severity",
+  ["info", "warning", "blocking"]
+);
+
+export const contentReviewStatusEnum = pgEnum("content_review_status", [
+  "submitted",
+  "under_review",
+  "changes_requested",
+  "approved",
+  "rejected",
+  "withdrawn",
+  "invalidated",
+]);
+
+export const publicationAuthStatusEnum = pgEnum("publication_auth_status", [
+  "authorized",
+  "revoked",
+  "expired",
+  "invalidated",
+]);
+
+export const enquirySubmissionStatusEnum = pgEnum("enquiry_submission_status", [
+  "received",
+  "matched",
+  "ambiguous_review",
+  "spam_blocked",
+]);
+
+export const appointmentModeEnum = pgEnum("appointment_mode", [
+  "phone_call",
+  "video_meeting",
+  "in_person",
+]);
+
+export const appointmentStatusEnum = pgEnum("appointment_status", [
+  "pending_confirmation",
+  "confirmed",
+  "completed",
+  "cancelled",
+  "no_show",
+  "rescheduled",
+]);
+
+export const availabilityExceptionTypeEnum = pgEnum(
+  "availability_exception_type",
+  ["unavailable", "holiday", "leave", "custom_window", "closure"]
+);

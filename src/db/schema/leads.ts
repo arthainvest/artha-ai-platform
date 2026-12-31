@@ -12,6 +12,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import { professionals } from "./brand-passport";
 import { contacts } from "./contacts";
 import { dataProvenanceEnum, leadStatusEnum, priorityEnum } from "./enums";
 import { organizations } from "./organizations";
@@ -25,6 +26,8 @@ export const leads = pgTable(
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
     contactId: uuid("contact_id").notNull(),
+    professionalId: uuid("professional_id"),
+    enquiryCategory: text("enquiry_category"),
     title: text("title").notNull(),
     description: text("description"),
     status: leadStatusEnum("status").notNull().default("new"),
@@ -70,6 +73,16 @@ export const leads = pgTable(
       foreignColumns: [contacts.organizationId, contacts.id],
       name: "fk_leads_org_contact",
     }).onDelete("cascade"),
+    foreignKey({
+      columns: [table.organizationId, table.professionalId],
+      foreignColumns: [professionals.organizationId, professionals.id],
+      name: "fk_leads_org_prof",
+    }).onDelete("set null"),
+    index("idx_leads_org_prof_status").on(
+      table.organizationId,
+      table.professionalId,
+      table.status
+    ),
     check(
       "chk_leads_budget_non_negative",
       sql`(${table.budgetMin} IS NULL OR ${table.budgetMin} >= 0) AND (${table.budgetMax} IS NULL OR ${table.budgetMax} >= 0)`

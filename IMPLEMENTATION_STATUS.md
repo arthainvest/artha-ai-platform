@@ -100,3 +100,23 @@
 - Implemented `src/modules/brand-twin/brand-twin.service.ts` (grounded R1/R2/B6 context assembly, 7-layer safety prompt hierarchy, readiness check), `src/modules/content-templates/template.registry.ts` (6 platform MFD templates + org-scoped template CRUD + variable allowlisting), and `src/modules/content/` (`content.schemas.ts`, `content.safety.ts`, `content.service.ts` with non-transactional AI execution, lease reservation, immutable versioning, and text/markdown/json export).
 - Implemented 8 protected API route handlers under `src/app/api/organizations/[organizationId]/professionals/[professionalId]/{brand-twin,contents,content-templates}/**`.
 - Added unit/API tests (`tests/brand-twin-content.test.ts`, `tests/content-api.test.ts`), extended `tests/db-integration.test.ts`, and documented in `docs/AI_BRAND_TWIN.md` and `docs/CONTENT_STUDIO.md`.
+
+## Backend Realignment Phase R5: Compliance Preflight, Human Review & Controlled Publication
+**Status:** Complete (Local; live PostgreSQL, restricted-role RLS, Clerk, and client legal/regulatory policy validation pending external environment)
+
+### Completed in Phase R5
+
+- Added 5 compliance enums and 7 tables (`compliance_policy_sets`, `compliance_policy_versions`, `compliance_preflight_runs`, `compliance_findings`, `content_review_requests`, `content_review_decisions`, `content_publication_authorizations`) with fail-closed RLS (`drizzle/0011_serious_reavers.sql`).
+- Implemented `src/modules/compliance/` (`compliance.schemas.ts`, `policy.registry.ts`, `rule-engine.ts`, `preflight.service.ts`, `review.service.ts`, `publication.service.ts`) with GREEN/AMBER/RED classification, clause-aware negation handling, anti-self-approval, exact-version binding, and point-of-use dependency invalidation.
+- Integrated R5 publication eligibility guards into R3 `publishTrustPage` (`approvedContentVersionIds`) and R4 `exportContentDraft` (`exportMode=authorized_publication`).
+- Added 10 protected API routes under `src/app/api/organizations/[organizationId]/{compliance,professionals/[professionalId]/contents/...}/**`, unit/API tests (`tests/compliance-preflight.test.ts`, `tests/compliance-review-api.test.ts`), and docs (`docs/COMPLIANCE_PREFLIGHT.md`, `docs/HUMAN_REVIEW_AND_PUBLICATION.md`).
+
+## Backend Realignment Phase R6: Public Enquiries, Lead Management, Appointment Booking & Follow-ups
+**Status:** Complete (Local; live PostgreSQL GiST exclusion concurrency, restricted-role RLS, and live email delivery pending external environment)
+
+### Completed in Phase R6
+
+- Extended `leads` (`professional_id`, `enquiry_category`, `appointment_scheduled`, `archived`) and added `enquiry_submissions`, `appointment_types`, `availability_rules`, `availability_exceptions`, `appointments` (with `btree_gist` `excl_appointments_no_overlap` exclusion constraint), `appointment_status_history`, `appointment_reminders`, and `appointment_management_tokens` with fail-closed RLS (`drizzle/0012_worried_jigsaw.sql`).
+- Enabled R3 `enquiry_cta` and `appointment_cta` sections in `src/modules/trust-pages/trust-page.schemas.ts`.
+- Implemented `src/modules/enquiries/` (`enquiry.schemas.ts`, `contact-dedup.ts`, `enquiry.service.ts`) and `src/modules/appointments/` (`appointment.schemas.ts`, `timezone.ts`, `availability.service.ts`, `appointment.service.ts`).
+- Added 5 public routes (`.../public/trust-pages/[slug]/{enquiries,appointment-types,availability,appointments}`, `.../public/appointments/manage/[token]`) and 6 protected routes (`enquiries`, `appointments`, `appointment-types`, `availability`), unit/API/DB tests (`tests/enquiries-appointments.test.ts`, `tests/r6-api.test.ts`, `tests/db-integration.test.ts`), and docs (`docs/PUBLIC_ENQUIRIES_AND_LEADS.md`, `docs/APPOINTMENT_SCHEDULING.md`).

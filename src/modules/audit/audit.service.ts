@@ -111,6 +111,29 @@ export const AUDIT_ACTIONS = [
   "content_regenerated",
   "content_archived",
   "content_template_created",
+  "compliance_preflight_completed",
+  "compliance_preflight_failed",
+  "compliance_review_requested",
+  "compliance_review_assigned",
+  "compliance_warning_acknowledged",
+  "compliance_changes_requested",
+  "compliance_content_approved",
+  "compliance_content_rejected",
+  "compliance_approval_invalidated",
+  "compliance_publication_authorized",
+  "compliance_publication_revoked",
+  "compliance_policy_updated",
+  "enquiry_received",
+  "enquiry_associated",
+  "availability_updated",
+  "appointment_type_created",
+  "appointment_booked",
+  "appointment_confirmed",
+  "appointment_rescheduled",
+  "appointment_cancelled",
+  "appointment_completed",
+  "appointment_no_show",
+  "appointment_reminder_scheduled",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -171,7 +194,18 @@ export interface RecordAuditLogInput {
     | "trust_page_version"
     | "content_project"
     | "content_version"
-    | "content_template";
+    | "content_template"
+    | "compliance_preflight_run"
+    | "compliance_finding"
+    | "content_review_request"
+    | "content_review_decision"
+    | "content_publication_authorization"
+    | "compliance_policy"
+    | "enquiry_submission"
+    | "appointment_type"
+    | "availability_rule"
+    | "appointment"
+    | "appointment_reminder";
   resourceId: string;
   metadata?: Record<string, unknown>;
   ipAddress?: string | null;

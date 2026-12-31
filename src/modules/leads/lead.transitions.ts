@@ -10,12 +10,14 @@ export type LeadStatus = (typeof leadStatusEnum.enumValues)[number];
 export const ALLOWED_LEAD_TRANSITIONS: Readonly<
   Record<LeadStatus, readonly LeadStatus[]>
 > = {
-  new: ["contacted", "qualified", "follow_up", "lost"],
-  contacted: ["qualified", "follow_up", "lost"],
-  qualified: ["follow_up", "converted", "lost"],
-  follow_up: ["contacted", "qualified", "converted", "lost"],
-  converted: [],
-  lost: ["contacted", "qualified", "follow_up"],
+  new: ["contacted", "qualified", "appointment_scheduled", "follow_up", "lost", "archived"],
+  contacted: ["qualified", "appointment_scheduled", "follow_up", "lost", "archived"],
+  qualified: ["appointment_scheduled", "follow_up", "converted", "lost", "archived"],
+  appointment_scheduled: ["qualified", "follow_up", "converted", "lost", "archived"],
+  follow_up: ["contacted", "qualified", "appointment_scheduled", "converted", "lost", "archived"],
+  converted: ["archived"],
+  lost: ["contacted", "qualified", "follow_up", "archived"],
+  archived: ["contacted", "follow_up"],
 };
 
 export interface TransitionDecision {
