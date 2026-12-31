@@ -81,6 +81,7 @@ export interface TrustPageSnapshot {
   }>;
   assets: TrustedProfessionalContext["assets"];
   testimonials: TrustedProfessionalContext["testimonials"];
+  approvedContentVersionIds?: string[];
   ctas: {
     whatsappUrl: string | null;
     email: string | null;
@@ -551,6 +552,7 @@ export function buildTrustPageSnapshot(input: {
     facts,
     assets,
     testimonials,
+    approvedContentVersionIds: input.config.approvedContentVersionIds,
     ctas: {
       whatsappUrl: buildWhatsAppClickToChatUrl(
         brand.publicContact.whatsappBusinessNumber,
@@ -575,6 +577,11 @@ export async function publishTrustPage(
   if (!parsed.success) {
     throw new ValidationError("expectedRevision is required to publish");
   }
+
+  const { assertFeatureEntitled } = await import(
+    "@/modules/platform-admin/entitlements.service"
+  );
+  await assertFeatureEntitled(ctx.organization.id, "trust_page_publishing", db);
 
   return withTenantContext(db, ctx.organization.id, async (tx) => {
     const [page] = await tx

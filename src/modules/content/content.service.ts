@@ -133,6 +133,14 @@ export async function createContentProject(
   }
 
   await requireManagedProfessional(ctx, profId, db);
+  if (ctx.organization.status !== "active") {
+    throw new ForbiddenError("Organization is not active");
+  }
+  const { assertFeatureEntitled } = await import(
+    "@/modules/platform-admin/entitlements.service"
+  );
+  await assertFeatureEntitled(ctx.organization.id, "content_studio", db);
+  await assertFeatureEntitled(ctx.organization.id, "ai_brand_twin", db);
 
   return withTenantContext(db, ctx.organization.id, async (tx) => {
     let templateMeta: { id: string; version: number } | null = null;
@@ -253,6 +261,14 @@ export async function listContentProjects(
   }
 
   await requireManagedProfessional(ctx, profId, db);
+  if (ctx.organization.status !== "active") {
+    throw new ForbiddenError("Organization is not active");
+  }
+  const { assertFeatureEntitled } = await import(
+    "@/modules/platform-admin/entitlements.service"
+  );
+  await assertFeatureEntitled(ctx.organization.id, "content_studio", db);
+  await assertFeatureEntitled(ctx.organization.id, "ai_brand_twin", db);
 
   return withTenantContext(db, ctx.organization.id, async (tx) => {
     const conditions = [
@@ -301,6 +317,14 @@ export async function getContentProject(
   const profId = professionalIdParamSchema.parse(rawProfessionalId);
   const contentId = contentIdParamSchema.parse(rawContentId);
   await requireManagedProfessional(ctx, profId, db);
+  if (ctx.organization.status !== "active") {
+    throw new ForbiddenError("Organization is not active");
+  }
+  const { assertFeatureEntitled } = await import(
+    "@/modules/platform-admin/entitlements.service"
+  );
+  await assertFeatureEntitled(ctx.organization.id, "content_studio", db);
+  await assertFeatureEntitled(ctx.organization.id, "ai_brand_twin", db);
 
   return withTenantContext(db, ctx.organization.id, async (tx) => {
     const [project] = await tx
@@ -347,6 +371,14 @@ export async function listContentVersions(
   const profId = professionalIdParamSchema.parse(rawProfessionalId);
   const contentId = contentIdParamSchema.parse(rawContentId);
   await requireManagedProfessional(ctx, profId, db);
+  if (ctx.organization.status !== "active") {
+    throw new ForbiddenError("Organization is not active");
+  }
+  const { assertFeatureEntitled } = await import(
+    "@/modules/platform-admin/entitlements.service"
+  );
+  await assertFeatureEntitled(ctx.organization.id, "content_studio", db);
+  await assertFeatureEntitled(ctx.organization.id, "ai_brand_twin", db);
 
   return withTenantContext(db, ctx.organization.id, async (tx) => {
     const [project] = await tx
@@ -393,6 +425,14 @@ export async function updateContentProjectDraft(
   }
 
   await requireManagedProfessional(ctx, profId, db);
+  if (ctx.organization.status !== "active") {
+    throw new ForbiddenError("Organization is not active");
+  }
+  const { assertFeatureEntitled } = await import(
+    "@/modules/platform-admin/entitlements.service"
+  );
+  await assertFeatureEntitled(ctx.organization.id, "content_studio", db);
+  await assertFeatureEntitled(ctx.organization.id, "ai_brand_twin", db);
 
   return withTenantContext(db, ctx.organization.id, async (tx) => {
     const [existing] = await tx
@@ -602,6 +642,14 @@ export async function generateContentWithBrandTwin(
   }
 
   await requireManagedProfessional(ctx, profId, db);
+  if (ctx.organization.status !== "active") {
+    throw new ForbiddenError("Organization is not active");
+  }
+  const { assertFeatureEntitled } = await import(
+    "@/modules/platform-admin/entitlements.service"
+  );
+  await assertFeatureEntitled(ctx.organization.id, "content_studio", db);
+  await assertFeatureEntitled(ctx.organization.id, "ai_brand_twin", db);
 
   // Phase 1: Acquire generation run lease & transition project to generating
   const lease = await withTenantContext(db, ctx.organization.id, async (tx) => {
@@ -1072,6 +1120,14 @@ export async function archiveContentProject(
   const profId = professionalIdParamSchema.parse(rawProfessionalId);
   const contentId = contentIdParamSchema.parse(rawContentId);
   await requireManagedProfessional(ctx, profId, db);
+  if (ctx.organization.status !== "active") {
+    throw new ForbiddenError("Organization is not active");
+  }
+  const { assertFeatureEntitled } = await import(
+    "@/modules/platform-admin/entitlements.service"
+  );
+  await assertFeatureEntitled(ctx.organization.id, "content_studio", db);
+  await assertFeatureEntitled(ctx.organization.id, "ai_brand_twin", db);
 
   return withTenantContext(db, ctx.organization.id, async (tx) => {
     const [existing] = await tx
@@ -1141,6 +1197,14 @@ export async function exportContentDraft(
     throw new ValidationError(parsed.error.issues.map((i) => i.message).join("; "));
   }
   await requireManagedProfessional(ctx, profId, db);
+  if (ctx.organization.status !== "active") {
+    throw new ForbiddenError("Organization is not active");
+  }
+  const { assertFeatureEntitled } = await import(
+    "@/modules/platform-admin/entitlements.service"
+  );
+  await assertFeatureEntitled(ctx.organization.id, "content_studio", db);
+  await assertFeatureEntitled(ctx.organization.id, "ai_brand_twin", db);
 
   return withTenantContext(db, ctx.organization.id, async (tx) => {
     const [project] = await tx

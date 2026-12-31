@@ -16,8 +16,10 @@ import {
   ValidationError,
 } from "@/modules/authorization/authorization.errors";
 import type { AuthorizedRequestContext } from "@/modules/authorization/authorization.service";
+import { recordConversionAttributionTx } from "@/modules/attribution/attribution.service";
 import { publishDomainEvent } from "@/modules/events/event.publisher";
 import { createInternalNotification } from "@/modules/notifications/notification.service";
+import { assertFeatureEntitled } from "@/modules/platform-admin/entitlements.service";
 import { normalizeAndValidateSlug } from "@/modules/trust-pages/trust-page.schemas";
 import {
   normalizeEmail,
@@ -90,6 +92,11 @@ export async function submitPublicEnquiry(
 
   const database = db ?? getDb();
   const target = await resolveEligiblePublishedTrustPage(rawSlug, database);
+  await assertFeatureEntitled(
+    target.page.organizationId,
+    "public_enquiries",
+    database
+  );
   const emailNorm = normalizeEmail(parsed.data.email);
   const phoneNorm = normalizePhone(parsed.data.phone);
 
@@ -297,6 +304,26 @@ export async function submitPublicEnquiry(
         submissionStatus,
       },
     });
+
+    await recordConversionAttributionTx(tx, {
+      organizationId: target.page.organizationId,
+      professionalId: target.page.professionalId,
+      subjectType: "enquiry",
+      subjectId: submission!.id,
+      sessionToken: parsed.data.attribution?.sessionToken ?? null,
+      campaignShortCode: parsed.data.attribution?.campaignShortCode ?? null,
+    });
+
+    if (leadId) {
+      await recordConversionAttributionTx(tx, {
+        organizationId: target.page.organizationId,
+        professionalId: target.page.professionalId,
+        subjectType: "lead",
+        subjectId: leadId,
+        sessionToken: parsed.data.attribution?.sessionToken ?? null,
+        campaignShortCode: parsed.data.attribution?.campaignShortCode ?? null,
+      });
+    }
 
     return {
       referenceId: submission!.id,

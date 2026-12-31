@@ -9,3 +9,8 @@
 7. **Workers & Verification:** Run `pnpm config:check`, start `pnpm automation:worker` and `pnpm notifications:worker`, and verify `GET /api/health/ready`.
 8. **WhatsApp (Deferred):** Requires Meta Business verification and approved templates before enabling `WHATSAPP_ENABLED=true`.
 
+
+## R10 Additions (PostgreSQL Extensions, Restricted Role & Platform Bootstrap)
+9. **Required PostgreSQL Extensions:** Ensure both `vector` (migration `0003`) and `btree_gist` (migration `0012` exclusion constraint `excl_appointments_no_overlap`) are enabled.
+10. **Restricted Runtime Role:** Provision non-superuser `artha_app` without `BYPASSRLS` for application runtime queries (`withTenantContext`) and keep `artha_migrator` for `pnpm db:migrate`.
+11. **Platform Admin Bootstrap:** After creating the operator's internal `users` row via Clerk sign-in, run `BOOTSTRAP_PLATFORM_ADMIN_USER_ID=<uuid> BOOTSTRAP_PLATFORM_ADMIN_REASON="Initial operator" pnpm platform:bootstrap`.

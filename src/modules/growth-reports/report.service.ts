@@ -19,6 +19,7 @@ import { publishDomainEvent } from "@/modules/events/event.publisher";
 import { findProfessionalById } from "@/modules/professionals/professional.repository";
 import { professionalIdParamSchema } from "@/modules/professionals/professional.schemas";
 import { assertCanManageProfessional } from "@/modules/professionals/professional.service";
+import { assertFeatureEntitled } from "@/modules/platform-admin/entitlements.service";
 
 export type MonthlyGrowthReportRecord =
   typeof monthlyGrowthReports.$inferSelect;
@@ -63,6 +64,7 @@ export async function generateMonthlyGrowthReport(
     throw new NotFoundError("Professional not found");
   }
   assertCanManageProfessional(ctx, prof);
+  await assertFeatureEntitled(ctx.organization.id, "monthly_reports", db);
 
   const { fromDate, toDate } = getMonthDateBounds(parsed.data.reportMonth);
   const dashboard = await getProfessionalGrowthDashboard(

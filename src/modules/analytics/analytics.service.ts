@@ -28,6 +28,7 @@ import { resolveEligiblePublishedTrustPage } from "@/modules/enquiries/enquiry.s
 import { findProfessionalById } from "@/modules/professionals/professional.repository";
 import { professionalIdParamSchema } from "@/modules/professionals/professional.schemas";
 import { assertCanManageProfessional } from "@/modules/professionals/professional.service";
+import { assertFeatureEntitled } from "@/modules/platform-admin/entitlements.service";
 import {
   analyticsRangeQuerySchema,
   publicAnalyticsEventSchema,
@@ -473,6 +474,7 @@ export async function getProfessionalGrowthDashboard(
     throw new NotFoundError("Professional not found");
   }
   assertCanManageProfessional(ctx, prof);
+  await assertFeatureEntitled(ctx.organization.id, "growth_analytics", db);
 
   const range = resolveDateRange(parsed.data);
   const current = await queryPeriodMetrics(

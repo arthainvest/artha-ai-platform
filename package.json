@@ -20,6 +20,7 @@
     "automation:run-once": "tsx src/modules/automations/execution/workflow.worker.ts --once",
     "notifications:worker": "tsx src/modules/notifications/delivery/delivery.worker.ts",
     "notifications:run-once": "tsx src/modules/notifications/delivery/delivery.worker.ts --once",
+    "platform:bootstrap": "tsx src/modules/platform-admin/bootstrap.cli.ts",
     "config:check": "tsx src/config/config-check.ts"
   },
   "dependencies": {

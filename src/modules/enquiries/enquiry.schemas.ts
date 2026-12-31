@@ -18,6 +18,20 @@ export const attributionMetadataSchema = z
     utmCampaign: z.string().trim().max(120).optional(),
     utmContent: z.string().trim().max(120).optional(),
     campaignRef: z.string().trim().max(120).optional(),
+    sessionToken: z
+      .string()
+      .trim()
+      .min(12)
+      .max(128)
+      .regex(/^[a-zA-Z0-9_-]+$/)
+      .optional(),
+    campaignShortCode: z
+      .string()
+      .trim()
+      .min(4)
+      .max(40)
+      .regex(/^[a-zA-Z0-9_-]+$/)
+      .optional(),
   })
   .optional();
 

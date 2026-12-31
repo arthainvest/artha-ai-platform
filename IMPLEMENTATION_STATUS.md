@@ -138,3 +138,23 @@
 - Added 4 enums and 5 tables (`platform_memberships`, `platform_review_assignments`, `platform_administrative_actions`, `organization_feature_entitlements`, `automation_templates`) with platform/tenant RLS (`drizzle/0014_medical_trish_tilby.sql`).
 - Implemented `src/modules/platform-admin/` (`platform.auth.ts`, `entitlements.service.ts`, `platform-admin.service.ts`, `automation-templates.service.ts`).
 - Added 8 `/api/platform/*` routes and `/api/organizations/[organizationId]/automation-templates`, tests (`tests/platform-admin.test.ts`, `tests/r8-api.test.ts`, `tests/db-integration.test.ts`), and docs (`docs/PLATFORM_ADMINISTRATION.md`).
+
+## Backend Realignment Phase R9: Security Hardening, Technical Debt Resolution & Regression Validation
+**Status:** Coding Complete & Locally Verified (Live PostgreSQL, restricted-role RLS, S3 bucket, `pnpm audit`, and external provider integrations pending external environment)
+
+### Completed in Phase R9
+
+- Wired `recordConversionAttributionTx` into `submitPublicEnquiry` and `bookPublicAppointment` (`enquiry`, `lead`, `appointment`).
+- Enforced server-side `assertFeatureEntitled` across `generateContentWithBrandTwin`, `publishTrustPage`, `submitPublicEnquiry`, `bookPublicAppointment`, `getProfessionalGrowthDashboard`, and `generateMonthlyGrowthReport`.
+- Added read-time `assertContentPublicationEligible` revalidation in `getPublicTrustPageBySlug` for `approvedContentVersionIds`.
+- Added operator-controlled `src/modules/platform-admin/bootstrap.cli.ts` (`pnpm platform:bootstrap`) and enriched `GET /api/auth/me` with `{ user, memberships, platformRole }`.
+- Added `tests/r9-security-hardening.test.ts` and `docs/SECURITY_AUDIT_AND_THREAT_MODEL.md`.
+
+## Backend Realignment Phase R10: Final Backend Coding Acceptance, API Contracts & Frontend Readiness
+**Status:** Coding Complete & Frontend Integration Ready (Live DB, external credentials, and client regulatory/legal policy validation pending)
+
+### Completed in Phase R10
+
+- Created `docs/FRONTEND_INTEGRATION_CONTRACT.md` and `docs/FRONTEND_SCREEN_API_MAP.md` covering Auth, Onboarding, Brand Passport, Trust Page, Content Studio, Compliance, CRM, Appointments, Analytics, and Platform Administration.
+- Created deterministic synthetic development fixtures in `src/db/fixtures/r10-synthetic-fixtures.ts`.
+- Updated `docs/EXTERNAL_SERVICE_SETUP.md` and `IMPLEMENTATION_STATUS.md` with honest verification classifications (`Coding complete`, `Locally verified`, `Database verification pending`, `External integration pending`, `Client validation pending`, `Frontend integration ready`).

@@ -4,6 +4,7 @@ import { getDb, type Database } from "@/db";
 import { brandAssets } from "@/db/schema/trust";
 import { trustPages, trustPageVersions } from "@/db/schema/trust-pages";
 import { NotFoundError } from "@/modules/authorization/authorization.errors";
+import { assertContentPublicationEligible } from "@/modules/compliance/publication.service";
 import { getDocumentStorage } from "@/modules/knowledge/storage/storage.registry";
 import { getTrustedProfessionalContext } from "@/modules/trust/trusted-context.service";
 import {
@@ -67,6 +68,27 @@ export async function getPublicTrustPageBySlug(
   );
   const liveAssetIds = new Set(liveCtx.assets.map((a) => a.assetId));
 
+  const rawContentIds = Array.isArray(
+    (snapshot as unknown as Record<string, unknown>).approvedContentVersionIds
+  )
+    ? ((snapshot as unknown as Record<string, unknown>)
+        .approvedContentVersionIds as string[])
+    : [];
+
+  const eligibleContentVersionIds: string[] = [];
+  for (const contentVerId of rawContentIds) {
+    const check = await assertContentPublicationEligible(
+      page.organizationId,
+      page.professionalId,
+      contentVerId,
+      "website",
+      db
+    );
+    if (check.eligible) {
+      eligibleContentVersionIds.push(contentVerId);
+    }
+  }
+
   return {
     ...snapshot,
     slug: page.slug,
@@ -74,6 +96,9 @@ export async function getPublicTrustPageBySlug(
       liveCredIds.has(c.credentialId)
     ),
     assets: snapshot.assets.filter((a) => liveAssetIds.has(a.assetId)),
+    ...(rawContentIds.length > 0
+      ? { approvedContentVersionIds: eligibleContentVersionIds }
+      : {}),
   };
 }
 

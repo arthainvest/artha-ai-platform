@@ -24,6 +24,7 @@ import {
   ValidationError,
 } from "@/modules/authorization/authorization.errors";
 import type { AuthorizedRequestContext } from "@/modules/authorization/authorization.service";
+import { recordConversionAttributionTx } from "@/modules/attribution/attribution.service";
 import {
   normalizeEmail,
   normalizePhone,
@@ -32,6 +33,7 @@ import {
 import { resolveEligiblePublishedTrustPage } from "@/modules/enquiries/enquiry.service";
 import { publishDomainEvent } from "@/modules/events/event.publisher";
 import { createInternalNotification } from "@/modules/notifications/notification.service";
+import { assertFeatureEntitled } from "@/modules/platform-admin/entitlements.service";
 import { findProfessionalById } from "@/modules/professionals/professional.repository";
 import { professionalIdParamSchema } from "@/modules/professionals/professional.schemas";
 import {
@@ -193,6 +195,11 @@ export async function bookPublicAppointment(
 
   const database = db ?? getDb();
   const target = await resolveEligiblePublishedTrustPage(rawSlug, database);
+  await assertFeatureEntitled(
+    target.page.organizationId,
+    "appointment_booking",
+    database
+  );
   const emailNorm = normalizeEmail(parsed.data.email);
   const phoneNorm = normalizePhone(parsed.data.phone);
 
@@ -418,6 +425,15 @@ export async function bookPublicAppointment(
         leadId: newLead!.id,
         startsAt: startsAt.toISOString(),
       },
+    });
+
+    await recordConversionAttributionTx(tx, {
+      organizationId: target.page.organizationId,
+      professionalId: target.page.professionalId,
+      subjectType: "appointment",
+      subjectId: appt!.id,
+      sessionToken: parsed.data.attribution?.sessionToken ?? null,
+      campaignShortCode: parsed.data.attribution?.campaignShortCode ?? null,
     });
 
     return {
