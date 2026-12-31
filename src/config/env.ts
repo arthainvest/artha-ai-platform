@@ -263,6 +263,41 @@ const serverEnvSchema = z.object({
     .min(1)
     .max(180)
     .default(60),
+  ANALYTICS_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  ANALYTICS_ANONYMOUS_SESSIONS_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  ANALYTICS_ATTRIBUTION_WINDOW_DAYS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(365)
+    .default(30),
+  ANALYTICS_RETENTION_DAYS: z.coerce
+    .number()
+    .int()
+    .min(30)
+    .max(1825)
+    .default(365),
+  ANALYTICS_BATCH_SIZE: z.coerce.number().int().min(10).max(1000).default(100),
+  PLATFORM_ADMIN_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  AUTOMATION_TEMPLATES_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  OPERATIONAL_MAX_RETRY_COUNT: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .default(5),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -392,6 +427,19 @@ export function getEnv(): ServerEnv {
       process.env.APPOINTMENT_TOKEN_EXPIRY_HOURS || undefined,
     APPOINTMENT_MAX_HORIZON_DAYS:
       process.env.APPOINTMENT_MAX_HORIZON_DAYS || undefined,
+    ANALYTICS_ENABLED: process.env.ANALYTICS_ENABLED || undefined,
+    ANALYTICS_ANONYMOUS_SESSIONS_ENABLED:
+      process.env.ANALYTICS_ANONYMOUS_SESSIONS_ENABLED || undefined,
+    ANALYTICS_ATTRIBUTION_WINDOW_DAYS:
+      process.env.ANALYTICS_ATTRIBUTION_WINDOW_DAYS || undefined,
+    ANALYTICS_RETENTION_DAYS:
+      process.env.ANALYTICS_RETENTION_DAYS || undefined,
+    ANALYTICS_BATCH_SIZE: process.env.ANALYTICS_BATCH_SIZE || undefined,
+    PLATFORM_ADMIN_ENABLED: process.env.PLATFORM_ADMIN_ENABLED || undefined,
+    AUTOMATION_TEMPLATES_ENABLED:
+      process.env.AUTOMATION_TEMPLATES_ENABLED || undefined,
+    OPERATIONAL_MAX_RETRY_COUNT:
+      process.env.OPERATIONAL_MAX_RETRY_COUNT || undefined,
   });
 
   if (!parsed.success) {

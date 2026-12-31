@@ -134,6 +134,9 @@ export const AUDIT_ACTIONS = [
   "appointment_completed",
   "appointment_no_show",
   "appointment_reminder_scheduled",
+  "campaign_created",
+  "campaign_updated",
+  "growth_report_generated",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -205,7 +208,10 @@ export interface RecordAuditLogInput {
     | "appointment_type"
     | "availability_rule"
     | "appointment"
-    | "appointment_reminder";
+    | "appointment_reminder"
+    | "campaign"
+    | "campaign_link"
+    | "monthly_growth_report";
   resourceId: string;
   metadata?: Record<string, unknown>;
   ipAddress?: string | null;

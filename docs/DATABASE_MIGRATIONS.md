@@ -58,6 +58,10 @@ Migration `drizzle/0011_serious_reavers.sql` adds `compliance_policy_sets`, `com
 
 Migration `drizzle/0012_worried_jigsaw.sql` extends `leads` and `lead_status`, adds `enquiry_submissions`, `appointment_types`, `availability_rules`, `availability_exceptions`, `appointments` (with `btree_gist` exclusion constraint `excl_appointments_no_overlap`), `appointment_status_history`, `appointment_reminders`, `appointment_management_tokens`, and fail-closed RLS policies on all 8 tables.
 
+Migration `drizzle/0013_sloppy_terror.sql` adds `campaigns`, `campaign_links`, `analytics_sessions`, `analytics_events`, `attribution_touches`, `analytics_daily_rollups`, `monthly_growth_reports`, `analytics_processing_checkpoints`, and fail-closed RLS policies on all 8 tables.
+
+Migration `drizzle/0014_medical_trish_tilby.sql` adds `platform_memberships`, `platform_review_assignments`, `platform_administrative_actions`, `organization_feature_entitlements`, `automation_templates`, and platform/tenant RLS policies on all 5 tables.
+
 In `.env.local`:
 
 ```env

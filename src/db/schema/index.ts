@@ -29,3 +29,5 @@ export * from "./content";
 export * from "./compliance";
 export * from "./enquiries";
 export * from "./appointments";
+export * from "./analytics";
+export * from "./platform";

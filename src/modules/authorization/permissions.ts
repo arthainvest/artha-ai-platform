@@ -144,6 +144,17 @@ export const PERMISSIONS = [
   "availability:manage",
   "appointment_types:manage",
 
+  // Growth Attribution, Analytics & Monthly Reports (R7)
+  "analytics:read",
+  "analytics:read_organization",
+  "campaigns:read",
+  "campaigns:create",
+  "campaigns:update",
+  "campaigns:archive",
+  "growth_reports:read",
+  "growth_reports:generate",
+  "growth_reports:export",
+
   // Audit
   "audit_logs:read",
 ] as const;

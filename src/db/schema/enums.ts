@@ -464,3 +464,48 @@ export const availabilityExceptionTypeEnum = pgEnum(
   "availability_exception_type",
   ["unavailable", "holiday", "leave", "custom_window", "closure"]
 );
+
+export const analyticsEventSourceEnum = pgEnum("analytics_event_source", [
+  "public_client",
+  "server_interaction",
+  "server_authoritative",
+]);
+
+export const campaignStatusEnum = pgEnum("campaign_status", [
+  "draft",
+  "active",
+  "paused",
+  "archived",
+]);
+
+export const attributionModelEnum = pgEnum("attribution_model", [
+  "first_touch",
+  "last_touch",
+]);
+
+export const growthReportStatusEnum = pgEnum("growth_report_status", [
+  "generating",
+  "completed",
+  "failed",
+]);
+
+export const platformRoleEnum = pgEnum("platform_role", [
+  "platform_admin",
+  "platform_reviewer",
+]);
+
+export const platformMembershipStatusEnum = pgEnum(
+  "platform_membership_status",
+  ["active", "suspended", "revoked"]
+);
+
+export const reviewAssignmentScopeEnum = pgEnum("review_assignment_scope", [
+  "credential",
+  "content",
+]);
+
+export const reviewAssignmentStatusEnum = pgEnum("review_assignment_status", [
+  "active",
+  "completed",
+  "revoked",
+]);

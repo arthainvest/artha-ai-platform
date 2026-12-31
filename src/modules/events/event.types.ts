@@ -98,6 +98,16 @@ export const IMPLEMENTED_EVENT_TYPES = [
   "appointment.completed",
   "appointment.no_show",
   "appointment.reminder_scheduled",
+  "campaign.created",
+  "campaign.updated",
+  "growth_report.generated",
+  "platform.role_granted",
+  "platform.role_revoked",
+  "platform.organization_suspended",
+  "platform.organization_restored",
+  "platform.entitlement_updated",
+  "platform.automation_template_instantiated",
+  "platform.failed_job_retried",
 ] as const;
 
 export const RESERVED_B8_EVENT_TYPES = [] as const;
@@ -201,6 +211,16 @@ export const AUTOMATION_TRIGGER_ELIGIBLE_EVENTS = [
   "appointment.completed",
   "appointment.no_show",
   "appointment.reminder_scheduled",
+  "campaign.created",
+  "campaign.updated",
+  "growth_report.generated",
+  "platform.role_granted",
+  "platform.role_revoked",
+  "platform.organization_suspended",
+  "platform.organization_restored",
+  "platform.entitlement_updated",
+  "platform.automation_template_instantiated",
+  "platform.failed_job_retried",
 ] as const;
 
 export type ImplementedEventType = (typeof IMPLEMENTED_EVENT_TYPES)[number];

@@ -132,6 +132,15 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "availability:read",
       "availability:manage",
       "appointment_types:manage",
+      "analytics:read",
+      "analytics:read_organization",
+      "campaigns:read",
+      "campaigns:create",
+      "campaigns:update",
+      "campaigns:archive",
+      "growth_reports:read",
+      "growth_reports:generate",
+      "growth_reports:export",
       "audit_logs:read",
     ],
 
@@ -236,6 +245,15 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "availability:read",
       "availability:manage",
       "appointment_types:manage",
+      "analytics:read",
+      "analytics:read_organization",
+      "campaigns:read",
+      "campaigns:create",
+      "campaigns:update",
+      "campaigns:archive",
+      "growth_reports:read",
+      "growth_reports:generate",
+      "growth_reports:export",
     ],
 
     agent: [
@@ -306,6 +324,13 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "appointments:complete",
       "availability:read",
       "availability:manage",
+      "analytics:read",
+      "campaigns:read",
+      "campaigns:create",
+      "campaigns:update",
+      "growth_reports:read",
+      "growth_reports:generate",
+      "growth_reports:export",
     ],
 
     viewer: [
@@ -335,6 +360,9 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> =
       "enquiries:read",
       "appointments:read",
       "availability:read",
+      "analytics:read",
+      "campaigns:read",
+      "growth_reports:read",
     ],
   };
 

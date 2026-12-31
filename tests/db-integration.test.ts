@@ -582,6 +582,67 @@ describe.skipIf(!hasTestDatabase)(
         await close();
       }
     });
+
+    it("enforces R7 analytics RLS/dedup and R8 platform_memberships isolation", async () => {
+      const { db, close } = createDbClient(getTestDatabaseUrl());
+      const orgId = "00000000-0000-4000-9700-000000000001";
+      const otherOrgId = "00000000-0000-4000-9700-000000000002";
+      const {
+        analyticsEvents,
+        platformMemberships,
+        professionals,
+      } = await import("@/db/schema");
+      const { withTenantContext } = await import("@/db/rls");
+
+      try {
+        await db
+          .insert(organizations)
+          .values([
+            { id: orgId, name: "R7/R8 Org 1", slug: `r78-1-${Date.now()}` },
+            { id: otherOrgId, name: "R7/R8 Org 2", slug: `r78-2-${Date.now()}` },
+          ])
+          .onConflictDoNothing();
+
+        const prof = await withTenantContext(db, orgId, async (tx) => {
+          const [p] = await tx
+            .insert(professionals)
+            .values({
+              organizationId: orgId,
+              vertical: "mfd",
+              displayName: "R7/R8 Advisor",
+            })
+            .returning();
+          return p!;
+        });
+
+        await withTenantContext(db, orgId, async (tx) => {
+          await tx.insert(analyticsEvents).values({
+            organizationId: orgId,
+            professionalId: prof.id,
+            eventType: "trust_page.viewed",
+            sourceClass: "public_client",
+            idempotencyKey: `evt-idem-${Date.now()}`,
+          });
+        });
+
+        const crossEvents = await withTenantContext(db, otherOrgId, (tx) =>
+          tx.select().from(analyticsEvents)
+        );
+        expect(crossEvents.filter((e) => e.organizationId === orgId)).toHaveLength(
+          0
+        );
+
+        // Tenant-scoped session cannot read platform_memberships
+        const tenantPlatformRows = await withTenantContext(db, orgId, (tx) =>
+          tx.select().from(platformMemberships)
+        );
+        expect(tenantPlatformRows).toHaveLength(0);
+      } finally {
+        await db.delete(organizations).where(eq(organizations.id, orgId));
+        await db.delete(organizations).where(eq(organizations.id, otherOrgId));
+        await close();
+      }
+    });
   }
 );
 

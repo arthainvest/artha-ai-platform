@@ -120,3 +120,21 @@
 - Enabled R3 `enquiry_cta` and `appointment_cta` sections in `src/modules/trust-pages/trust-page.schemas.ts`.
 - Implemented `src/modules/enquiries/` (`enquiry.schemas.ts`, `contact-dedup.ts`, `enquiry.service.ts`) and `src/modules/appointments/` (`appointment.schemas.ts`, `timezone.ts`, `availability.service.ts`, `appointment.service.ts`).
 - Added 5 public routes (`.../public/trust-pages/[slug]/{enquiries,appointment-types,availability,appointments}`, `.../public/appointments/manage/[token]`) and 6 protected routes (`enquiries`, `appointments`, `appointment-types`, `availability`), unit/API/DB tests (`tests/enquiries-appointments.test.ts`, `tests/r6-api.test.ts`, `tests/db-integration.test.ts`), and docs (`docs/PUBLIC_ENQUIRIES_AND_LEADS.md`, `docs/APPOINTMENT_SCHEDULING.md`).
+
+## Backend Realignment Phase R7: Growth Attribution, Business Analytics & Monthly Reporting
+**Status:** Complete (Local; live PostgreSQL RLS, worker aggregation, and production traffic verification pending external environment)
+
+### Completed in Phase R7
+
+- Added 4 enums and 8 tables (`campaigns`, `campaign_links`, `analytics_sessions`, `analytics_events`, `attribution_touches`, `analytics_daily_rollups`, `monthly_growth_reports`, `analytics_processing_checkpoints`) with fail-closed RLS (`drizzle/0013_sloppy_terror.sql`).
+- Implemented `src/modules/analytics/` (`analytics.schemas.ts`, `metrics.registry.ts`, `analytics.service.ts`), `src/modules/attribution/attribution.service.ts`, and `src/modules/growth-reports/report.service.ts` (including CSV formula-injection protection and versioned monthly snapshots).
+- Added 2 public routes (`.../public/trust-pages/[slug]/events`, `.../public/links/[shortCode]`) and 7 protected routes (`analytics`, `campaigns`, `campaigns/[campaignId]/links`, `growth-reports`, `growth-reports/[reportId]/export`), tests (`tests/analytics-attribution.test.ts`, `tests/r7-api.test.ts`), and docs (`docs/GROWTH_ANALYTICS_AND_REPORTS.md`).
+
+## Backend Realignment Phase R8: Platform Administration, Reviewer Workflows & Operational Automation
+**Status:** Complete (Local; live PostgreSQL platform RLS, Clerk operator bootstrap, and external integration verification pending external environment)
+
+### Completed in Phase R8
+
+- Added 4 enums and 5 tables (`platform_memberships`, `platform_review_assignments`, `platform_administrative_actions`, `organization_feature_entitlements`, `automation_templates`) with platform/tenant RLS (`drizzle/0014_medical_trish_tilby.sql`).
+- Implemented `src/modules/platform-admin/` (`platform.auth.ts`, `entitlements.service.ts`, `platform-admin.service.ts`, `automation-templates.service.ts`).
+- Added 8 `/api/platform/*` routes and `/api/organizations/[organizationId]/automation-templates`, tests (`tests/platform-admin.test.ts`, `tests/r8-api.test.ts`, `tests/db-integration.test.ts`), and docs (`docs/PLATFORM_ADMINISTRATION.md`).
