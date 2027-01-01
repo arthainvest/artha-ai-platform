@@ -1,69 +1,110 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ShieldCheck, Sparkles, Globe } from "lucide-react";
+import { BRAND_CONFIG } from "@/config/brand";
+import { BrandMark } from "@/components/shared/brand-mark";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default function Home() {
+export default function HomePage() {
+  const isDev = process.env.NODE_ENV === "development";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex min-h-screen flex-col bg-canvas text-foreground">
+      <header className="border-b border-border bg-surface">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <BrandMark showProvisionalTag />
+          <div className="flex items-center gap-2">
+            {isDev && (
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/dev/ui">
+                  <span>Dev UI Preview</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-12 sm:px-6">
+        <div className="max-w-2xl space-y-4">
+          <Badge variant="primary">Phase F0 · Frontend Foundation</Badge>
+          <h1 className="text-display">
+            Digital branding, trust, and client growth for financial professionals
+          </h1>
+          <p className="text-secondary text-base leading-relaxed">
+            {BRAND_CONFIG.displayName} (by {BRAND_CONFIG.company.legalName})
+            centralizes your Brand Passport, compliance-preflighted content,
+            Digital Trust Page, and client enquiry workflows.
+          </p>
+          {isDev && (
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Button asChild>
+                <Link href="/dev/ui">
+                  <span>Open Component Showcase</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="secondary">
+                <Link href="/dev/ui/workspace">
+                  <span>Open Workspace Preview</span>
+                </Link>
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>Brand Passport</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-secondary">
+              Centralized source of truth for professional identity, ARN/EUIN
+              credentials, approved facts, and mandatory disclosures.
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>Compliance Preflight</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-secondary">
+              Automated GREEN / AMBER / RED policy checks paired with human
+              review and version-bound publication authorization.
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>Digital Trust Page</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-secondary">
+              Public advisory identity, digital business card, enquiry capture,
+              and appointment scheduling backed by server-enforced tenants.
+            </CardContent>
+          </Card>
         </div>
       </main>
+
+      <footer className="border-t border-border bg-surface py-5">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <span>
+            {BRAND_CONFIG.company.legalName} · {BRAND_CONFIG.provisionalNotice}
+          </span>
+          <span>V1 Target Vertical: Mutual Fund Distributors (MFD)</span>
+        </div>
+      </footer>
     </div>
   );
 }

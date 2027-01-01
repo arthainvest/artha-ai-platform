@@ -1,11 +1,17 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
-const isPublicRoute = createRouteMatcher([
+const PUBLIC_PATTERNS = [
   "/",
   "/api/health",
+  "/api/health/ready",
   "/api/webhooks/clerk",
-]);
+  "/api/public/(.*)",
+  "/api/widget/(.*)",
+  ...(process.env.NODE_ENV === "development" ? ["/dev/ui(.*)"] : []),
+];
+
+const isPublicRoute = createRouteMatcher(PUBLIC_PATTERNS);
 
 /**
  * Next.js 16 proxy (middleware) integrating Clerk session verification.
@@ -43,4 +49,3 @@ export const config = {
     "/(api|trpc)(.*)",
   ],
 };
-

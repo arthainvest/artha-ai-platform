@@ -158,3 +158,16 @@
 - Created `docs/FRONTEND_INTEGRATION_CONTRACT.md` and `docs/FRONTEND_SCREEN_API_MAP.md` covering Auth, Onboarding, Brand Passport, Trust Page, Content Studio, Compliance, CRM, Appointments, Analytics, and Platform Administration.
 - Created deterministic synthetic development fixtures in `src/db/fixtures/r10-synthetic-fixtures.ts`.
 - Updated `docs/EXTERNAL_SERVICE_SETUP.md` and `IMPLEMENTATION_STATUS.md` with honest verification classifications (`Coding complete`, `Locally verified`, `Database verification pending`, `External integration pending`, `Client validation pending`, `Frontend integration ready`).
+
+## Frontend Phase F0: Architecture, Design System, Application Shell & API Infrastructure
+**Status:** Complete (Local; live Clerk/DB integration, visual browser QA, and Phases F1–F11 not started)
+
+### Completed in Phase F0
+
+- Added centralized provisional branding (`src/config/brand.ts`, `src/components/shared/brand-mark.tsx`) using `Artha AI` / `ArthaInvest Capital` without hardcoded secrets.
+- Established light-mode semantic design tokens and offline-safe typography scale in `src/app/globals.css`.
+- Built core accessible UI primitives (`src/components/ui/*`), shared application components (`src/components/shared/*`), feedback state views (`src/components/feedback/state-views.tsx`), and form foundation (`src/components/forms/form-field.tsx`).
+- Built typed same-origin API client (`src/lib/api/client.ts`), backend-aligned error normalization (`src/lib/api/errors.ts`), auth discovery contracts (`src/lib/api/auth-contracts.ts`), tenant-scoped TanStack Query keys (`src/lib/query/keys.ts`), and presentation-only permission/entitlement helpers (`src/lib/auth/client-permissions.ts`).
+- Built responsive `WorkspaceShell`, `PlatformShell`, `AppHeader`, `Breadcrumbs`, typed navigation configuration (`src/config/navigation.ts`), route group layouts (`(auth)`, `(workspace)`, `(platform)`, `(public)`), and root/error/not-found boundaries.
+- Built development-only Component Showcase (`/dev/ui`) and Workspace/Platform Shell Preview (`/dev/ui/workspace`) using synthetic fixtures (`src/lib/dev/fixtures.ts`), strictly gated to `NODE_ENV === "development"`.
+- Added F0 tests (`tests/f0-frontend-foundation.test.ts`) and documentation (`docs/FRONTEND_ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/FRONTEND_ROADMAP.md`, `docs/FRONTEND_DEVELOPMENT_GUIDE.md`).
